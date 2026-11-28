@@ -1,4 +1,7 @@
 import { Suspense } from "react";
+import Link from "next/link";
+import { Upload } from "lucide-react";
+import { circularPoster } from "../../../lib/circulars/access";
 import { requireVerified } from "../../../lib/dash/ctx";
 import { loadFeed, readFilters } from "../../../lib/dash/feed";
 import FeedFilters from "../../../components/dashboard/FeedFilters";
@@ -8,11 +11,17 @@ export const metadata = { title: "Department notifications" };
 
 export default async function Department({ searchParams }) {
   const f = readFilters(await searchParams);
-  const { supabase, user } = await requireVerified();
-  const { list, count, error } = await loadFeed(supabase, user, f, { category: "department" });
+  const { supabase, user, isSuper } = await requireVerified();
+  const [{ list, count, error }, { canPost }] = await Promise.all([
+    loadFeed(supabase, user, f, { category: "department" }),
+    circularPoster(supabase, user.id, isSuper),
+  ]);
   return (
     <>
-      <div className="page-head"><div><h1>Department notifications</h1><p>Circulars from your department and year. Scheduled posts appear on time and expired ones disappear by themselves. {count ?? list.length} for you.</p></div></div>
+      <div className="page-head">
+        <div><h1>Department notifications</h1><p>Circulars from your department and year. Open one to read the original and see its dates. {count ?? list.length} for you.</p></div>
+        {canPost && <Link className="btn" href="/dashboard/department/manage"><Upload size={16} /> Post a circular</Link>}
+      </div>
       <Suspense fallback={null}><FeedFilters show={["urgency", "year", "unread", "saved"]} /></Suspense>
       {error && <p className="form-msg err" role="alert">{error.message}</p>}
       {list.length === 0 ? (

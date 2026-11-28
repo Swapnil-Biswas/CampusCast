@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { AlarmClock, Bookmark, BookmarkCheck, CalendarClock, Check, CheckCheck, ChevronDown, Eye, EyeOff, Paperclip, Pin } from "lucide-react";
+import Link from "next/link";
+import { AlarmClock, Bookmark, BookmarkCheck, CalendarClock, Check, CheckCheck, ChevronDown, Eye, EyeOff, FileText, Paperclip, Pin } from "lucide-react";
 import { CATEGORIES, URGENCY, audienceLabel } from "../../lib/dash/meta";
 import { acknowledge, addReminder, setRead, signedUrl, toggleBookmark } from "../../app/dashboard/actions";
 import RelTime from "./RelTime";
@@ -79,6 +80,7 @@ export default function NoticeCard({ n, openId, big = false }) {
       )}
 
       <div className="notice-actions">
+        {n.circular && <Link className="btn-s clay" href={`/dashboard/department/${n.circular}`} onClick={markRead}><FileText size={16} /> View circular</Link>}
         {n.urgency === 0 && (acked
           ? <span className="acked"><CheckCheck size={16} /> Acknowledged</span>
           : <button className="btn-s clay" onClick={ack} disabled={pending}><Check size={16} /> I have seen this</button>)}
