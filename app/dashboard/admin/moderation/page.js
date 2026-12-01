@@ -22,6 +22,10 @@ export default async function Moderation() {
   const gone = (suspended || []).map((s) => s.user_id);
   const { data: goneNames } = gone.length ? await supabase.from("profiles").select("id,full_name").in("id", gone) : { data: [] };
   const goneName = new Map((goneNames || []).map((p) => [p.id, p.full_name]));
+  // Why the AI check did not publish a paper by itself (empty when there was no check).
+  const paths = (pending || []).map((n) => n.file?.path).filter(Boolean);
+  const { data: checks } = paths.length ? await supabase.from("note_checks").select("path,reasons").in("path", paths) : { data: [] };
+  const why = new Map((checks || []).map((c) => [c.path, c.reasons]));
   return (
     <>
       <div className="page-head"><div><h1>Moderation</h1><p>{reports?.length || 0} open report{reports?.length === 1 ? "" : "s"} and {pending?.length || 0} upload{pending?.length === 1 ? "" : "s"} waiting for review. Every decision is written to the audit log.</p></div></div>
@@ -32,8 +36,8 @@ export default async function Moderation() {
         <h2 style={{ fontFamily: "var(--font-d)", marginTop: 28 }}>Suspended mentors</h2>
         <div className="feed">{suspended.map((s) => <SuspendedMentor key={s.user_id} row={s} name={goneName.get(s.user_id)} />)}</div>
       </>}
-      <h2 style={{ fontFamily: "var(--font-d)", marginTop: 28 }}>Notes waiting for review</h2>
-      {!pending?.length ? <div className="empty"><h2>Nothing to review</h2><p>New note and paper uploads appear here before they go live.</p></div> : <div className="feed">{pending.map((n) => <PendingNote key={n.id} n={n} uploader={name.get(n.uploader_id)} />)}</div>}
+      <h2 style={{ fontFamily: "var(--font-d)", marginTop: 28 }}>Papers and notes waiting for review</h2>
+      {!pending?.length ? <div className="empty"><h2>Nothing to review</h2><p>New note and paper uploads appear here before they go live.</p></div> : <div className="feed">{pending.map((n) => <PendingNote key={n.id} n={n} uploader={name.get(n.uploader_id)} reasons={why.get(n.file?.path)} />)}</div>}
     </>
   );
 }
