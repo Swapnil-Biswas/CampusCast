@@ -1,31 +1,40 @@
 import SiteNav from "../components/SiteNav";
-import Story from "../components/story/Story";
-import VideoReel from "../components/sections/VideoReel";
-import Modules from "../components/sections/Modules";
-import How from "../components/sections/How";
-import Filters from "../components/sections/Filters";
-import Urgency from "../components/sections/Urgency";
-import Platform from "../components/sections/Platform";
-import Join from "../components/sections/Join";
-import Motion from "../components/sections/Motion";
-import SmoothScroll from "../components/SmoothScroll";
+import Stage from "../components/landing/Stage";
+import { Problem, Meet } from "../components/landing/Story";
+import Ticker from "../components/landing/Ticker";
+import Stats from "../components/landing/Stats";
+import Faq from "../components/landing/Faq";
+import Features from "../components/landing/Features";
+import Steps from "../components/landing/Steps";
+import Urgency from "../components/landing/Urgency";
+import Engine from "../components/landing/Engine";
+import Join from "../components/landing/Join";
+import Motion from "../components/landing/Motion";
+import Scroller from "../components/landing/Scroller";
 
 export default function Page() {
   return (
     <>
       <SiteNav />
-      <main>
-        <Story />
-        <VideoReel />
-        <Modules />
-        <How />
-        <Filters />
+      <div id="smooth-wrapper">
+       <div id="smooth-content">
+      <main className="lp">
+        <Stage />
+        <Problem />
+        <Meet />
+        <Ticker />
+        <Stats />
+        <Features />
+        <Steps />
         <Urgency />
-        <Platform />
+        <Engine />
+        <Faq />
         <Join />
+        <Motion />
       </main>
-      <Motion />
-      <SmoothScroll />
+       </div>
+      </div>
+      <Scroller />
     </>
   );
 }

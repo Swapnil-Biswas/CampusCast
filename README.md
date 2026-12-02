@@ -4,56 +4,22 @@
 
 Students miss important updates because information is scattered across WhatsApp groups, notice boards and email. CampusCast is a single platform that filters every announcement by **department, year, club and urgency**, and bundles the student-life tools that usually live in separate chats.
 
-This repository contains the CampusCast landing page: a scroll-driven 3D classroom followed by the product sections.
+This repository contains the CampusCast landing page and the signed-in dashboard.
 
-## The scroll story
+## The landing page
 
-The page opens in a real-time 3D lecture room. The students and professor keep moving on their own, and the camera travels through the room as you scroll:
+A premium, page-by-page scroll experience with no 3D. GSAP (ScrollSmoother and ScrollTrigger) gives smooth scrolling, pins the opening stage and snaps to each section. First only the tagline shows; scrolling brings the campus video up and expands it to fill the screen; then each section arrives as its own screen. Only transforms, opacity and clip-path animate, so it stays light on low-end phones, and the video downloads only when first played. With reduced motion it falls back to a normal page.
 
-1. **Class is in session:** a lecture is under way.
-2. **Everyone listens:** the camera moves down the aisle.
-3. **The notice gets buried:** dozens of notices swirl around the pinboard and students check their phones.
-4. **One feed:** the notices stream into the board, which becomes the CampusCast feed.
-5. **The right students:** phones light up and only the students a notice is for raise a hand.
-
-## What else the page covers
-
-- **Campus in motion:** a video that grows to fill the screen
-- **Nine sections**
-  - Hackathon
-  - Department Notifications
-  - Examinations
-  - Workshops
-  - Cultural Events
-  - Connect (find teammates for a hackathon)
-  - Notes & Previous Papers
-  - CampusXchange (seniors sell old stuff to juniors)
-  - Free Mentorship
+- The problem and the answer
+- **Campus in motion:** a short video that autoplays (muted) and grows to full screen
+- **Nine sections:** Hackathon, Department Notifications, Examinations, Workshops, Cultural Events, Connect, Notes & Previous Papers, CampusXchange, Free Mentorship
 - **How it works:** publish once, reach the right students
-- **Live filter demo:** pick a department, year and clubs and see which notices are yours
 - **Urgency system:** Now, Today, Soon and FYI, and how loudly each one notifies
 - **The engine, trust and safety**, plus an early-access signup form
-
-## Quality levels
-
-The 3D scene adapts to the device, and steps down further if the frame rate drops.
-
-| Level | Used on | What you get |
-|---|---|---|
-| High | Dedicated GPUs | Full models, scanned room, 4K shadows, ambient occlusion |
-| Medium | Other desktops and laptops | Full models, scanned room, 2K shadows |
-| Low | Phones and low-end devices | Lighter models and room, no real-time shadows |
-| Plain | No WebGL2, reduced motion, data saver, 2G, very low memory | Text-only story, no 3D |
-
-Add `?q=high`, `?q=mid` or `?q=low` to the URL to force a 3D level while testing.
-
-On laptops with two GPUs, the browser must be set to use the dedicated one in the operating system's graphics settings.
 
 ## Tech stack
 
 - Next.js (App Router) and React
-- three.js with React Three Fiber for the classroom
-- GSAP with ScrollTrigger and ScrollToPlugin for scroll animation and smooth scrolling
 - Supabase (Auth, Postgres and private Storage) for sign-up, sign-in and student verification
 - lucide-react for icons
 - Plain CSS, no UI framework
@@ -82,10 +48,8 @@ npm start
 
 ```
 app/                     layout, global styles, page
-components/story/        the 3D classroom, scroll chapters and camera
-components/sections/     the page sections after the story
+components/landing/      the landing page sections
 lib/data.js              page copy and demo data
-lib/chapters.js          scroll ranges of the story chapters
 app/auth/, app/signin/, app/signup/, app/forgot-password/, app/reset-password/, app/verify/
                          sign-up, sign-in, password reset and ID verification pages
 components/auth/, components/verify/, components/AuthNav.js, components/SiteNav.js
@@ -94,15 +58,11 @@ lib/college.js, lib/profile.js, lib/supabase/
                          college email rules, profiles and the Supabase clients
 proxy.js                 refreshes the Supabase session cookie
 supabase/setup.sql       database setup, run once in the Supabase SQL Editor
-public/people/           character models and animations (public/people/lo/ for low-end devices)
-public/textures/         room materials
 public/campus-video.mp4  campus video
 ```
 
 ## Credits
 
-- Characters and animations: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), MIT licence (see `public/people/LICENSE-Rocketbox.txt`)
-- Room materials: [Poly Haven](https://polyhaven.com), CC0 (see `public/textures/LICENSE-PolyHaven.txt`)
 
 Full details for all third-party work, including fonts and libraries, are in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 

@@ -1,11 +1,14 @@
-import { Bricolage_Grotesque, Instrument_Sans, DM_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Instrument_Sans, Instrument_Serif, DM_Mono } from "next/font/google";
 import "./globals.css";
 import "./sections.css";
 
 // Expressive, tightly-set display face for the big headlines.
 const display = Bricolage_Grotesque({ subsets: ["latin"], weight: ["500", "700", "800"], variable: "--font-display", display: "swap" });
 const body = Instrument_Sans({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: "italic", variable: "--font-serif", display: "swap" });
 const mono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono", display: "swap" });
+
+export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#f6efe0" };
 
 export const metadata = {
   title: "CampusCast: one feed, filtered for you",
@@ -15,7 +18,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable} ${serif.variable}`} suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );
