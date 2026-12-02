@@ -21,10 +21,19 @@ export async function proxy(request) {
     },
   });
 
+  let signedIn = false;
   try {
-    await supabase.auth.getClaims();   // checks the token locally (and refreshes it when it expires): no network call on most requests
+    const { data } = await supabase.auth.getClaims();   // checks the token locally (and refreshes it when it expires): no network call on most requests
+    signedIn = Boolean(data?.claims?.sub);
   } catch {
     // Supabase unreachable: carry on signed out rather than failing the page.
+  }
+
+  // Signed-in students and admins land on their dashboard instead of the marketing page.
+  if (signedIn && request.nextUrl.pathname === "/") {
+    const redirect = NextResponse.redirect(new URL("/dashboard", request.url));
+    response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));   // keep any refreshed session cookie
+    return redirect;
   }
   return response;
 }
