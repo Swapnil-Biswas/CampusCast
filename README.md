@@ -182,6 +182,27 @@ Categories are exactly **IA 1, IA 2, IA 3, Final Examination** (plus Special Exa
 - The older `exams` table is kept only for reading under "Earlier postings"; new exam information goes through the approval path.
 - Changing a published notice means archiving it and submitting a new one; there is no edit-after-publish.
 
+## Department circulars (teachers, AI auto-fill, direct publishing)
+
+```
+choose department -> upload PDF or photo -> AI fills a draft -> teacher checks and edits -> publish -> students notified
+```
+
+| Who | Where | What they can do |
+|---|---|---|
+| Teacher a super-admin ticked for a department (**not** an admin) | Dashboard > Department > **Post a circular** | Upload, review, edit, publish, withdraw and delete circulars for their own departments only. Colleagues in the same department can edit them. Urgency up to **Today**. |
+| Central admin (`super_admin`) | People & roles > **Department circulars: who can post** | Chooses who posts for which department; posts to any department or the whole college; may use **Now**. |
+| Student | Dashboard > **Department** and the home feed | Circulars for their department and year: summary, dates, countdown, instructions, the original file, reminders. |
+
+- **No approval step.** Exam-related circulars publish directly too. Official timetables still go through **Exam notices** (head-of-department approval, countdowns, exam reminders); the review screen says so when a file looks like a timetable.
+- **Audience:** departments, optionally years. Sections are shown as a label only, because students type their own.
+- **Publishing makes an announcement** (category Department), so search, read receipts, Save, Remind me and alerts work. Changing the last date or event date tells the audience again; withdrawing hides it and removes reminders; an admin archiving the notice withdraws the circular.
+- **Privacy:** files sit in the private `circular-files` bucket and open only for the audience, that department's posters and admins. The AI is told not to record student names, USNs or marks, and USNs are stripped from what it returns. The uploaded file itself is **not** edited: everyone the circular is for can read all of it, and it is sent to the AI service to be read.
+
+**Setup:** run `supabase/dashboard-14-circulars.sql` in the Supabase SQL Editor (after setup.sql and dashboard-1, -2 and -6; safe to re-run, and run it again if dashboard-1 is ever re-run). Then each teacher signs up with their college email and gets ID-verified, and a super-admin ticks their departments under People & roles. The AI keys are the same as for exams.
+
+**Tests:** `npm run test:circulars` and the database checks in `supabase/tests/stage14.mjs`.
+
 ## Hackathons (posted by clubs, read by the AI, no approval step)
 
 Clubs, societies and other organisers post hackathons for college students. A club admin uploads the poster or brochure (a PDF, or a photo such as one shared on WhatsApp); CampusCast reads it with the same AI as the exam notices, fills in a **draft**, and the club admin checks it and presses **Publish**. Nobody else has to approve. The AI only fills the draft: it cannot publish. **No notifications or emails are sent about hackathons** (by design).

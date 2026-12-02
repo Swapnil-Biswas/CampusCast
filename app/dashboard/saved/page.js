@@ -1,5 +1,6 @@
 import { requireVerified } from "../../../lib/dash/ctx";
 import NoticeCard from "../../../components/dashboard/NoticeCard";
+import { circularLinks } from "../../../lib/dash/feed";
 
 export const metadata = { title: "Saved" };
 
@@ -11,8 +12,10 @@ export default async function Saved() {
   ]);
   const readMap = new Map((reads || []).map((r) => [r.announcement_id, r]));
   const now = Date.now();
-  const list = (marks || []).map((m) => m.announcements).filter(Boolean)
-    .map((n) => ({ ...n, saved: true, read_at: readMap.get(n.id)?.read_at, acked_at: readMap.get(n.id)?.acked_at, over: n.expires_at && new Date(n.expires_at).getTime() < now }));
+  const notices = (marks || []).map((m) => m.announcements).filter(Boolean);
+  const circulars = await circularLinks(supabase, notices.map((n) => n.id));
+  const list = notices
+    .map((n) => ({ ...n, circular: circulars.get(n.id), saved: true, read_at: readMap.get(n.id)?.read_at, acked_at: readMap.get(n.id)?.acked_at, over: n.expires_at && new Date(n.expires_at).getTime() < now }));
 
   return (
     <>
