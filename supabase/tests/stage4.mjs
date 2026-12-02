@@ -1,3 +1,5 @@
+// Community modules. The mentor checks follow the rules of dashboard-15. Offline:
+//   node supabase/tests/runtest.mjs supabase/tests/stage4.mjs dashboard-11-notes-papers.sql dashboard-15-mentorship.sql
 import { run } from "../../scripts/rls-harness.mjs";
 
 const CSE = "Computer Science & Engineering";
@@ -46,11 +48,11 @@ await run("Stage 4: community modules", async (t) => {
   t.check("removing hides the post from everyone", (await t.as(b, "select 1 from public.connect_posts")).rows.length === 0);
 
   // --- notes ---
-  const note = await t.as(a, `insert into public.notes (title, subject, semester, file, sha256) values ('DS unit 1', 'Data Structures', 3, '{"name":"ds.pdf","path":"x/ds.pdf"}', 'aaa111') returning id`);
+  const note = await t.as(a, `insert into public.notes (title, subject, semester, file, sha256) values ('DS unit 1', 'Data Structures', 3, jsonb_build_object('name', 'ds.pdf', 'path', $1::text), 'aaa111') returning id`, [`${a}/ds.pdf`]);
   t.check("student can upload notes (pending)", !note.error, note.error);
   t.check("pending notes are hidden from others", (await t.as(b, "select 1 from public.notes")).rows.length === 0);
   t.check("uploader sees their own pending note", (await t.as(a, "select 1 from public.notes")).rows.length === 1);
-  t.check("duplicate file is rejected", !!(await t.as(b, `insert into public.notes (title, subject, semester, file, sha256) values ('Same file', 'DS', 3, '{"name":"c.pdf","path":"y/c.pdf"}', 'aaa111')`)).error);
+  t.check("duplicate file is rejected", !!(await t.as(b, `insert into public.notes (title, subject, semester, file, sha256) values ('Same file', 'DS', 3, jsonb_build_object('name', 'c.pdf', 'path', $1::text), 'aaa111')`, [`${b}/c.pdf`])).error);
   t.check("student cannot approve their own note", !!(await t.as(a, "select public.review_note($1, true)", [note.rows[0].id])).error);
   await t.as(admin, "select public.review_note($1, true)", [note.rows[0].id]);
   t.check("approved notes are visible to other students", (await t.as(b, "select 1 from public.notes")).rows.length === 1);
@@ -82,21 +84,35 @@ await run("Stage 4: community modules", async (t) => {
   t.check("expiry job marks them expired", (await t.admin("select status from public.listings where id = $1", [lid])).rows[0].status === "expired");
 
   // --- mentors ---
+  // The year of study now comes from the college email, so give bob a second-year and carol a fourth-year address.
+  // "zz" is not a real department code, so these cannot collide with a student's address.
+  const startYear = (await t.admin("select public.academic_start_year() y")).rows[0].y;
+  for (const [id, year, roll] of [[b, 2, "901"], [c, 4, "902"]]) {
+    const joined = String((startYear - year + 1) % 100).padStart(2, "0");
+    await t.admin("update auth.users set email = $2 where id = $1", [id, `${joined}ug1byzz${roll}@bmsit.in`]);
+  }
+  const listed = async () => (await t.as(b, "select * from public.mentor_directory() where user_id = $1", [c])).rows;
   t.check("year 2 cannot become a mentor", !!(await t.as(b, "insert into public.mentor_profiles (user_id, domains) values ($1, '{web}')", [b])).error);
   t.check("year 4 can become a mentor", !(await t.as(c, "insert into public.mentor_profiles (user_id, domains, bio) values ($1, '{web,dsa}', 'Happy to help')", [c])).error);
-  t.check("students can browse mentors", (await t.as(b, "select * from public.mentor_directory()")).rows.length === 1);
+  t.check("students can browse mentors", (await listed()).length === 1);
   t.check("mentee can request a mentor", !(await t.as(b, "select public.request_mentor($1, 'Help with DSA', 'please')", [c])).error);
   t.check("duplicate open request refused", !!(await t.as(b, "select public.request_mentor($1, 'Again', '')", [c])).error);
-  const mr = (await t.as(c, "select id from public.mentor_requests")).rows[0].id;
+  const mr = (await t.as(c, "select id from public.mentor_requests where mentee_id = $1", [b])).rows[0].id;
   t.check("mentee cannot accept for the mentor", !!(await t.as(b, "select public.respond_mentor($1, true)", [mr])).error);
   await t.as(c, "select public.respond_mentor($1, true)", [mr]);
-  t.check("mentor schedules a session", !(await t.as(c, "select public.schedule_session($1, now() + interval '2 days', 'Meet link')", [mr])).error);
-  t.check("both sides got reminders", (await t.admin("select count(*)::int c from public.reminders where kind = 'mentor_session'")).rows[0].c === 4);
-  const sid = (await t.as(b, "select id from public.mentor_sessions")).rows[0].id;
+  t.check("mentor proposes a session time", !(await t.as(c, "select public.schedule_session($1, now() + interval '2 days', 'Meet link')", [mr])).error);
+  const sid = (await t.as(b, "select id from public.mentor_sessions where request_id = $1", [mr])).rows[0].id;
+  const reminders = async () => (await t.admin("select count(*)::int c from public.reminders where kind = 'mentor_session' and ref_id = $1", [sid])).rows[0].c;
+  t.check("no reminders before the student confirms", (await reminders()) === 0);
+  t.check("mentor cannot confirm for the student", !!(await t.as(c, "select public.confirm_session($1)", [sid])).error);
+  t.check("student confirms the time", !(await t.as(b, "select public.confirm_session($1)", [sid])).error);
+  t.check("both sides got reminders", (await reminders()) === 4);
   t.check("cannot rate before the session is done", !!(await t.as(b, "select public.rate_session($1, 5, 'great')", [sid])).error);
+  t.check("cannot mark a future session done", !!(await t.as(c, "select public.complete_session($1)", [sid])).error);
+  await t.admin("update public.mentor_sessions set scheduled_at = now() - interval '1 hour' where id = $1", [sid]);
   await t.as(c, "select public.complete_session($1)", [sid]);
   t.check("mentee can rate after the session", !(await t.as(b, "select public.rate_session($1, 5, 'great')", [sid])).error);
-  t.check("rating shows in the directory", Number((await t.as(b, "select avg_rating from public.mentor_directory()")).rows[0].avg_rating) === 5);
+  t.check("rating shows in the directory", Number((await listed())[0]?.avg_rating) === 5);
   t.check("cannot rate twice", !!(await t.as(b, "select public.rate_session($1, 1, 'meh')", [sid])).error);
   t.check("mentor cannot rate their own session", !!(await t.as(c, "select public.rate_session($1, 5, 'x')", [sid])).error);
 });
