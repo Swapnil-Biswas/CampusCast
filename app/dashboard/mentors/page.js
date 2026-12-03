@@ -4,6 +4,7 @@ import { requireVerified } from "../../../lib/dash/ctx";
 import { shortBranch } from "../../../lib/dash/meta";
 import { AskMentor, RequestCard } from "../../../components/dashboard/MentorUI";
 import { ReportBlock } from "../../../components/dashboard/Common";
+import { HISTORY_PAGE } from "../../../lib/messages/history";
 import { Tabs } from "../../../components/dashboard/Bits";
 
 export const metadata = { title: "Free mentorship" };
@@ -51,8 +52,9 @@ export default async function Mentors({ searchParams }) {
       return error || !data ? null : [r.id, data];
     }));
     const pairs = withThread.filter(Boolean);
-    const { data: msgs } = pairs.length ? await supabase.from("direct_messages").select("*").in("thread_id", pairs.map(([, t]) => t)).order("created_at") : { data: [] };
-    for (const [rid, tid] of pairs) chatOf.set(rid, { threadId: tid, msgs: (msgs || []).filter((m) => m.thread_id === tid) });
+    const perThread = await Promise.all(pairs.map(([rid, tid]) => supabase.from("direct_messages").select("*").eq("thread_id", tid).order("created_at", { ascending: false }).limit(HISTORY_PAGE)
+      .then(({ data }) => [rid, tid, (data || []).slice().reverse()])));
+    for (const [rid, tid, list] of perThread) chatOf.set(rid, { threadId: tid, msgs: list });
   }
 
   return (

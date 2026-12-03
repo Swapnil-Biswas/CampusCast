@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Send } from "lucide-react";
 import { browserClient } from "../../lib/supabase/client";
+import { HISTORY_PAGE } from "../../lib/messages/history";
 import { ReportBlock } from "./Common";
 
 // The list of conversations, newest first. The open one is marked.
@@ -23,6 +24,7 @@ export function ThreadList({ threads, currentId }) {
 // One open conversation. New messages arrive live, and the form sends a text message.
 export function DirectChat({ threadId, me, otherName, initial }) {
   const [msgs, setMsgs] = useState(initial);
+  const [more, setMore] = useState(initial.length >= HISTORY_PAGE);
   const [text, setText] = useState("");
   const [err, setErr] = useState("");
   const [pending, setPending] = useState(false);
@@ -35,6 +37,15 @@ export function DirectChat({ threadId, me, otherName, initial }) {
     return () => { sb.removeChannel(ch); };
   }, [threadId]);
   useEffect(() => { end.current?.scrollIntoView({ block: "nearest" }); }, [msgs.length]);
+
+  const loadEarlier = async () => {
+    const oldest = msgs[0]?.created_at;
+    if (!oldest) return;
+    const { data } = await browserClient().from("direct_messages").select("*").eq("thread_id", threadId).lt("created_at", oldest).order("created_at", { ascending: false }).limit(HISTORY_PAGE);
+    const older = (data || []).slice().reverse();
+    setMsgs((m) => [...older, ...m]);
+    setMore(older.length === HISTORY_PAGE);
+  };
 
   const send = async (e) => {
     e.preventDefault();
@@ -52,6 +63,7 @@ export function DirectChat({ threadId, me, otherName, initial }) {
     <div className="chat">
       <h2 className="chat-title">{otherName}</h2>
       <div className="chat-log" role="log" aria-live="polite">
+        {more && <button type="button" className="btn-s ghost" onClick={loadEarlier}>Load earlier messages</button>}
         {msgs.length === 0 && <p className="audience">Say hello.</p>}
         {msgs.map((m) => (
           <div key={m.id} className={"bubble" + (m.sender_id === me ? " me" : "")}>
