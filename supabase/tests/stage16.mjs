@@ -1,9 +1,10 @@
-// Research and internship posting rules (dashboard-16). Offline:
-//   node supabase/tests/runtest.mjs supabase/tests/stage16.mjs dashboard-16-research-internships.sql
+// Research and internship posting rules (dashboard-16 and dashboard-17). Offline:
+//   node supabase/tests/runtest.mjs supabase/tests/stage16.mjs dashboard-16-research-internships.sql dashboard-17-opportunity-reading.sql
 import fs from "node:fs";
 import { run } from "../../scripts/rls-harness.mjs";
 
-const SQL = fs.readFileSync(new URL("../dashboard-16-research-internships.sql", import.meta.url), "utf8");
+const SQL16 = fs.readFileSync(new URL("../dashboard-16-research-internships.sql", import.meta.url), "utf8");
+const SQL17 = fs.readFileSync(new URL("../dashboard-17-opportunity-reading.sql", import.meta.url), "utf8");
 
 await run("Stage 16: research and internships", async (t) => {
   const ok = async (label, who, sql, params) => { const r = await t.as(who, sql, params); t.check(label, !r.error, r.error); return r; };
@@ -95,7 +96,35 @@ await run("Stage 16: research and internships", async (t) => {
   await no("a lead cannot give their post to someone else", lead, "update public.internships set author_id = $2 where id = $1", [iLead, faculty]);
   await no("a student cannot delete a published internship", student, "delete from public.internships where id = $1", [iPub]);
 
+  // --- reading: programme lists may be published without a deadline or description, but never without a way to apply ---
+  const listed = (await t.admin(`insert into public.research_posts (author_id, status, title, organiser, link, published_at)
+    values ($1, 'published', 'Google Student Researcher Program', 'Google', 'https://lnkd.in/gEPuuuDA', now()) returning id`, [faculty])).rows[0].id;
+  t.check("a programme with an organiser and a link needs no deadline or description", !!listed);
+  await no("a published programme with no link and no instructions is refused", faculty,
+    "insert into public.research_posts (author_id, status, title, organiser, published_at) values ($1, 'published', 'No way in', 'Google', now())", [faculty]);
+  await no("a source link must be https", faculty,
+    "insert into public.research_posts (author_id, status, title, source_url) values ($1, 'draft', 'Plain source', 'http://example.com/x')", [faculty]);
+  await no("a source file must be a known type", faculty,
+    "insert into public.research_posts (author_id, status, title, source_mime) values ($1, 'draft', 'Odd file', 'application/x-msdownload')", [faculty]);
+  await ok("an internship read from a list can be published", lead,
+    "insert into public.internships (author_id, status, title, organiser, work_mode, link, published_at) values ($1, 'published', 'Amazon intern', 'Amazon', 'remote', 'https://lnkd.in/gmWx9rGf', now())", [lead]);
+
+  // --- the private poster: only its owner, admins, and students who can see a published post built from it ---
+  const posterName = `${faculty}/poster-1.pdf`;
+  await ok("a faculty member can keep a poster in their own folder", faculty,
+    "insert into storage.objects (bucket_id, name, owner) values ('opportunity-files', $1, $2)", [posterName, faculty]);
+  await no("nobody can keep a poster in someone else's folder", faculty,
+    "insert into storage.objects (bucket_id, name, owner) values ('opportunity-files', $1, $2)", [`${student}/poster-2.pdf`, faculty]);
+  await no("a student cannot keep a poster", student,
+    "insert into storage.objects (bucket_id, name, owner) values ('opportunity-files', $1, $2)", [`${student}/poster-3.pdf`, student]);
+  const posterDraft = await t.admin("insert into public.research_posts (author_id, status, title, source_path, source_mime) values ($1, 'draft', 'Draft from poster', $2, 'application/pdf') returning id", [faculty, posterName]);
+  t.check("the poster of a draft is hidden from students", (await seeIds(student, "select name from storage.objects where bucket_id = 'opportunity-files' and name = $1", [posterName])).length === 0);
+  await t.admin("update public.research_posts set status = 'published', published_at = now(), organiser = 'BMSIT', link = 'https://bmsit.in/p' where id = $1", [posterDraft.rows[0].id]);
+  t.check("once published, a verified student can see the poster", (await seeIds(student, "select name from storage.objects where bucket_id = 'opportunity-files' and name = $1", [posterName])).length === 1);
+  t.check("an unverified person still cannot see it", (await seeIds(unver, "select name from storage.objects where bucket_id = 'opportunity-files' and name = $1", [posterName])).length === 0);
+  t.check("the bucket is private", (await one("select public from storage.buckets where id = 'opportunity-files'")).public === false);
+
   // --- the file can be run again: a second run changes nothing and fails nothing ---
-  try { await t.admin(SQL); t.check("dashboard-16 runs a second time without error", true); }
-  catch (e) { t.check("dashboard-16 runs a second time without error", false, e.message); }
+  try { await t.admin(SQL16); await t.admin(SQL17); t.check("dashboard-16 and -17 run a second time without error", true); }
+  catch (e) { t.check("dashboard-16 and -17 run a second time without error", false, e.message); }
 });

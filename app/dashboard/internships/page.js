@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { CalendarClock, Clock, MapPin, Wallet } from "lucide-react";
 import { requireVerified } from "../../../lib/dash/ctx";
-import { filterInternships, modeLabel, stipendLabel, WORK_MODES } from "../../../lib/internships/rules";
-import { daysLeft, fmtDay, isOpen } from "../../../lib/opportunities/core";
+import { filterInternships, WORK_MODES } from "../../../lib/internships/rules";
 import OpportunityFilter from "../../../components/dashboard/OpportunityFilter";
+import { OpportunityCard } from "../../../components/dashboard/OpportunityView";
 
 export const metadata = { title: "Internships" };
 const one = (v) => (Array.isArray(v) ? v[0] : v) || "";
@@ -38,38 +37,8 @@ export default async function Internships({ searchParams }) {
       {!list.length ? (
         <div className="empty"><h2>No internships here</h2><p>{state === "open" ? "New internships will appear here as they are posted." : "Try another filter."}</p></div>
       ) : (
-        <div className="feed">{list.map((p) => <InternshipCard key={p.id} p={p} now={now} />)}</div>
+        <div className="feed">{list.map((p) => <OpportunityCard kind="internship" key={p.id} p={p} now={now} href={`/dashboard/internships/${p.id}`} />)}</div>
       )}
     </>
-  );
-}
-
-function InternshipCard({ p, now }) {
-  const open = isOpen(p.deadline, now);
-  const left = daysLeft(p.deadline, now);
-  const status = !open ? "Deadline passed" : left === 0 ? "Last day today" : `${left} day${left === 1 ? "" : "s"} left`;
-  return (
-    <article className={`notice opp-card${open ? "" : " over"}`} style={{ "--u": open ? "#8ec5d6" : "#d9c8a8" }}>
-      <div className="notice-top">
-        {p.organiser && <span className="pill soft" style={{ "--c": "#8ec5d6" }}>{p.organiser}</span>}
-        <span className="pill soft" style={{ "--c": open ? "#7fb48a" : "#d9c8a8" }}>{status}</span>
-      </div>
-      <h3 className="notice-title">{p.title}</h3>
-      <ul className="hk-facts">
-        <li><Clock size={16} /> <span>{p.duration}</span></li>
-        <li><MapPin size={16} /> <span>{p.work_mode === "remote" ? "Remote" : [modeLabel(p.work_mode), p.location].filter(Boolean).join(" · ")}</span></li>
-        <li><Wallet size={16} /> <span>{stipendLabel(p)}</span></li>
-        <li><CalendarClock size={16} /> <span>Apply by {fmtDay(p.deadline)}</span></li>
-      </ul>
-      <details className="opp-details">
-        <summary>Read the details and how to apply</summary>
-        <h4>What the intern will do</h4>
-        <p className="opp-text">{p.description}</p>
-        {p.eligibility && <><h4>Who can apply</h4><p className="opp-text">{p.eligibility}</p></>}
-        <h4>How to apply</h4>
-        <p className="opp-text">{p.how_to_apply}</p>
-        {p.link && <p><a className="link-btn" href={p.link} target="_blank" rel="noopener noreferrer">Open the link</a></p>}
-      </details>
-    </article>
   );
 }

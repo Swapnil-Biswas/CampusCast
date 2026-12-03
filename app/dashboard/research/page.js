@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { CalendarClock, UserRound } from "lucide-react";
 import { requireVerified } from "../../../lib/dash/ctx";
 import { filterResearch, researchFields } from "../../../lib/research/rules";
-import { daysLeft, fmtDay, isOpen } from "../../../lib/opportunities/core";
+
 import OpportunityFilter from "../../../components/dashboard/OpportunityFilter";
+import { OpportunityCard } from "../../../components/dashboard/OpportunityView";
 
 export const metadata = { title: "Research" };
 const one = (v) => (Array.isArray(v) ? v[0] : v) || "";
@@ -34,35 +34,8 @@ export default async function Research({ searchParams }) {
       {!list.length ? (
         <div className="empty"><h2>No research openings here</h2><p>{state === "open" ? "New openings from faculty will appear here." : "Try another filter."}</p></div>
       ) : (
-        <div className="feed">{list.map((p) => <ResearchCard key={p.id} p={p} now={now} />)}</div>
+        <div className="feed">{list.map((p) => <OpportunityCard kind="research" key={p.id} p={p} now={now} href={`/dashboard/research/${p.id}`} />)}</div>
       )}
     </>
-  );
-}
-
-function ResearchCard({ p, now }) {
-  const open = isOpen(p.deadline, now);
-  const left = daysLeft(p.deadline, now);
-  const status = !open ? "Deadline passed" : left === 0 ? "Last day today" : `${left} day${left === 1 ? "" : "s"} left`;
-  return (
-    <article className={`notice opp-card${open ? "" : " over"}`} style={{ "--u": open ? "#7fb48a" : "#d9c8a8" }}>
-      <div className="notice-top">
-        {p.field && <span className="pill soft" style={{ "--c": "#8ec5d6" }}>{p.field}</span>}
-        <span className="pill soft" style={{ "--c": open ? "#7fb48a" : "#d9c8a8" }}>{status}</span>
-      </div>
-      <h3 className="notice-title">{p.title}</h3>
-      <ul className="hk-facts">
-        {p.mentor_name && <li><UserRound size={16} /> <span>Mentor or lead: {p.mentor_name}</span></li>}
-        <li><CalendarClock size={16} /> <span>Apply by {fmtDay(p.deadline)}</span></li>
-      </ul>
-      <details className="opp-details">
-        <summary>Read the details and how to apply</summary>
-        <h4>About the research</h4>
-        <p className="opp-text">{p.description}</p>
-        <h4>How to apply</h4>
-        <p className="opp-text">{p.how_to_apply}</p>
-        {p.link && <p><a className="link-btn" href={p.link} target="_blank" rel="noopener noreferrer">Open the link</a></p>}
-      </details>
-    </article>
   );
 }

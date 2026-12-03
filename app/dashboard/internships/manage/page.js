@@ -1,4 +1,5 @@
 import Link from "next/link";
+import OpportunityReader from "../../../../components/dashboard/OpportunityReader";
 import { requireVerified } from "../../../../lib/dash/ctx";
 import { KINDS } from "../../../../lib/opportunities/kinds";
 import { fmtDay } from "../../../../lib/opportunities/core";
@@ -16,7 +17,8 @@ export default async function ManageInternships({ searchParams }) {
       <>
         <div className="page-head"><div><h1>Post an internship</h1></div></div>
         <div className="empty"><h2>Internship posting is for organisers</h2><p>{KINDS.internships.denied}</p></div>
-        <p><Link className="link-btn" href="/dashboard/internships">← Back to internships</Link></p>
+        <OpportunityReader />
+      <p><Link className="link-btn" href="/dashboard/internships">← Back to internships</Link></p>
       </>
     );
   }

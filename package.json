@@ -17,7 +17,7 @@
     "test:opportunities": "node --test \"tests/opportunities/*.test.mjs\"",
     "test:research": "node --test \"tests/research/*.test.mjs\"",
     "test:internships": "node --test \"tests/internships/*.test.mjs\"",
-    "test:research-db": "node supabase/tests/runtest.mjs supabase/tests/stage16.mjs dashboard-16-research-internships.sql"
+    "test:research-db": "node supabase/tests/runtest.mjs supabase/tests/stage16.mjs dashboard-16-research-internships.sql dashboard-17-opportunity-reading.sql"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

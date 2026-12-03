@@ -24,7 +24,7 @@ function fakeDb(row) {
 }
 
 const complete = {
-  title: "Edge AI for crop disease", field: "Machine learning", description: "Detect disease from leaf photos.", mentor_name: "Dr Asha Rao, Professor",
+  title: "Edge AI for crop disease", organiser: null, field: "Machine learning", description: "Detect disease from leaf photos.", mentor_name: "Dr Asha Rao, Professor",
   how_to_apply: "Email your CV to the mentor.", deadline: "2026-12-20", link: "https://bmsit.in/research", status: "draft", published_at: null,
 };
 
@@ -55,9 +55,9 @@ test("publishing needs the person's confirmation", async () => {
 });
 
 test("publishing an incomplete post is refused, naming what is missing", async () => {
-  const db = fakeDb({ id: ID, ...complete, mentor_name: null });
+  const db = fakeDb({ id: ID, ...complete, mentor_name: null, organiser: null });
   const r = await setStatus(db, KINDS.research, ID, "published", { confirmed: true, now: NOW });
-  assert.match(r.error, /Mentor or lead is needed/);
+  assert.match(r.error, /Organiser or mentor is needed/);
   assert.equal(db.writes.length, 0);
 });
 

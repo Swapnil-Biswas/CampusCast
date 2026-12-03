@@ -557,3 +557,18 @@ button.chip:hover:not(:disabled), label.chip:hover, a.chip:hover, .checks label:
 .opp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .opp-list li { background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .opp-list a { font-weight: 700; color: inherit; }
+.opp-read-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+.opp-read-row input[type="url"] { flex: 1 1 260px; font: inherit; color: inherit; background: var(--card); border: 1.5px solid var(--ink); border-radius: 10px; padding: 8px 10px; }
+.opp-ai-note { max-width: 760px; }
+.opp-card { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: start; }
+.opp-card:not(:has(.hk-thumb)) { grid-template-columns: minmax(0, 1fr); }
+.opp-card .hk-body { min-width: 0; }
+.opp-card .hk-thumb { display: block; border-radius: 12px; overflow: hidden; border: 1.5px solid var(--line); }
+.opp-card .hk-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.opp-detail { display: grid; gap: 16px; max-width: 820px; }
+.opp-title { margin: 0; font-family: var(--font-d); font-size: clamp(24px, 3.5vw, 32px); line-height: 1.2; }
+.opp-poster { width: 100%; max-width: 620px; border-radius: 14px; border: 1.5px solid var(--line); }
+.opp-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.opp-facts li { display: grid; grid-template-columns: 18px 130px minmax(0, 1fr); gap: 8px; align-items: start; }
+.opp-facts b { font-weight: 700; }
+.opp-section h3 { margin: 0 0 4px; font-size: 15px; }

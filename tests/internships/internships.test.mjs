@@ -27,9 +27,11 @@ test("an on-site or hybrid role needs a location before it is published", () => 
   assert.equal(validatePost(KINDS.internships, full({ location: "" }), { publish: false, now: NOW }).ok, true, "a draft may wait");
 });
 
-test("publishing needs the role, the organiser, the duration and how to apply", () => {
-  const v = validatePost(KINDS.internships, full({ title: "", organiser: "", duration: "", how_to_apply: "" }), { publish: true, now: NOW });
-  for (const label of ["Role", "Company or organiser", "Duration", "How to apply"]) assert.ok(v.errors.some((e) => e.startsWith(label)), label);
+test("publishing needs the role, the organiser, and a link or how to apply; duration and deadline are optional", () => {
+  const v = validatePost(KINDS.internships, full({ title: "", organiser: "", link: "", how_to_apply: "" }), { publish: true, now: NOW });
+  for (const label of ["Role", "Company or organiser"]) assert.ok(v.errors.some((e) => e.startsWith(label)), label);
+  assert.ok(v.errors.includes("Add a link or how to apply before publishing."));
+  assert.equal(validatePost(KINDS.internships, full({ duration: "", deadline: "" }), { publish: true, now: NOW }).ok, true);
 });
 
 test("the stipend is a plain amount: 0 is unpaid, empty is not stated, negatives are refused", () => {
@@ -56,7 +58,7 @@ test("links must be https", () => {
 
 test("a deadline that has passed cannot be published", () => {
   assert.match(validatePost(KINDS.internships, full({ deadline: "2026-11-01" }), { publish: true, now: NOW }).errors.join(), /already passed/);
-  assert.deepEqual(internshipRules({ work_mode: "remote" }, { publish: true, checkDate: false, now: NOW }), []);
+  assert.deepEqual(internshipRules({ work_mode: "remote", link: "https://acme.example" }, { publish: true, checkDate: false, now: NOW }), []);
 });
 
 test("students can filter by work mode, pay and search text", () => {
@@ -67,6 +69,7 @@ test("students can filter by work mode, pay and search text", () => {
   assert.deepEqual(filterInternships(posts, { state: "all", pay: "unstated" }, NOW).map((p) => p.id), ["c"]);
   assert.deepEqual(filterInternships(posts, { state: "all", q: "studio" }, NOW).map((p) => p.id), ["c"]);
   assert.deepEqual(filterInternships(posts, { state: "closed" }, NOW).map((p) => p.id), ["b"]);
+  assert.deepEqual(filterInternships([...posts, { id: "d", ...full({ deadline: null }) }], { state: "open" }, NOW).map((p) => p.id), ["a", "c", "d"]);
 });
 
 test("the form lists the work modes and the stipend in the right place", () => {

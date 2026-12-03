@@ -1,4 +1,5 @@
 import Link from "next/link";
+import OpportunityReader from "../../../../components/dashboard/OpportunityReader";
 import { requireVerified } from "../../../../lib/dash/ctx";
 import { KINDS } from "../../../../lib/opportunities/kinds";
 import { fmtDay } from "../../../../lib/opportunities/core";
@@ -16,7 +17,8 @@ export default async function ManageResearch({ searchParams }) {
       <>
         <div className="page-head"><div><h1>Post research</h1></div></div>
         <div className="empty"><h2>Research posting is for faculty</h2><p>{KINDS.research.denied}</p></div>
-        <p><Link className="link-btn" href="/dashboard/research">← Back to research</Link></p>
+        <OpportunityReader />
+      <p><Link className="link-btn" href="/dashboard/research">← Back to research</Link></p>
       </>
     );
   }

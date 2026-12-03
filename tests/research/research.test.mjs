@@ -23,16 +23,19 @@ test("a complete research post can be published", () => {
 
 test("the spec asks for every field the brief lists, and the link is optional", () => {
   const keys = RESEARCH_SPEC.map((f) => f.k);
-  assert.deepEqual(keys, ["title", "field", "description", "mentor_name", "how_to_apply", "deadline", "link"]);
-  assert.equal(RESEARCH_SPEC.find((f) => f.k === "link").req, undefined);
+  assert.deepEqual(keys, ["title", "organiser", "field", "description", "mentor_name", "eligibility", "funding_note", "how_to_apply", "deadline", "link"]);
+  assert.equal(RESEARCH_SPEC.find((f) => f.k === "title").req, true);
+  assert.equal(RESEARCH_SPEC.find((f) => f.k === "deadline").req, undefined, "a programme may have no fixed deadline");
 });
 
-test("publishing needs the mentor, the deadline and how to apply", () => {
-  const v = validatePost(KINDS.research, full({ mentor_name: "", how_to_apply: "  ", deadline: "" }), { publish: true, now: NOW });
+test("publishing needs someone to ask and a way to apply; a deadline is optional", () => {
+  const v = validatePost(KINDS.research, full({ mentor_name: "", organiser: "", how_to_apply: "  ", link: "", deadline: "" }), { publish: true, now: NOW });
   assert.equal(v.ok, false);
-  assert.ok(v.errors.includes("Mentor or lead is needed before publishing."));
-  assert.ok(v.errors.includes("How to apply is needed before publishing."));
-  assert.ok(v.errors.includes("Apply by is needed before publishing."));
+  assert.ok(v.errors.includes("Organiser or mentor is needed before publishing."));
+  assert.ok(v.errors.includes("Add a link or how to apply before publishing."));
+  assert.equal(validatePost(KINDS.research, full({ deadline: "" }), { publish: true, now: NOW }).ok, true, "no deadline is fine");
+  assert.equal(validatePost(KINDS.research, full({ organiser: "", mentor_name: "Dr Ravi" }), { publish: true, now: NOW }).ok, true, "a mentor is enough");
+  assert.equal(validatePost(KINDS.research, full({ link: "", how_to_apply: "Email the lab" }), { publish: true, now: NOW }).ok, true, "instructions are enough");
 });
 
 test("a deadline that has already passed cannot be published, but a draft can keep it", () => {
@@ -54,6 +57,7 @@ test("the rule function only checks dates when asked to", () => {
 
 test("students see open posts by default, sorted as given, and can narrow them", () => {
   assert.deepEqual(filterResearch(posts, {}, NOW).map((p) => p.id), ["a", "c"], "the last day is still open; the passed one is hidden");
+  assert.deepEqual(filterResearch([...posts, { id: "d", ...full({ deadline: null }) }], {}, NOW).map((p) => p.id), ["a", "c", "d"], "no fixed deadline counts as open");
   assert.deepEqual(filterResearch(posts, { state: "closed" }, NOW).map((p) => p.id), ["b"]);
   assert.deepEqual(filterResearch(posts, { state: "all" }, NOW).map((p) => p.id), ["a", "b", "c"]);
   assert.deepEqual(filterResearch(posts, { field: "Environment", state: "all" }, NOW).map((p) => p.id), ["b"]);
