@@ -14,7 +14,7 @@ await run("Stage 15: free mentorship", async (t) => {
     return id;
   };
   const ok = async (label, who, sql, params) => { const r = await t.as(who, sql, params); t.check(label, !r.error, r.error); return r; };
-  const no = async (label, who, sql, params) => { const r = await t.as(who, sql, params); t.check(label, !!r.error || r.rowCount === 0, JSON.stringify(r.rows)); };
+  const no = async (label, who, sql, params) => { const r = await t.as(who, sql, params); t.check(label, !!r.error || r.rows.length === 0, JSON.stringify(r.rows)); };
   const one = async (sql, params) => (await t.admin(sql, params)).rows[0];
   const status = async (who) => (await t.as(who, "select * from public.mentorship_status()")).rows[0];
   const become = "insert into public.mentor_profiles (user_id, domains) values ($1, '{dsa}')";

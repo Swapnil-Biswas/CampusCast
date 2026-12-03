@@ -78,6 +78,7 @@ export default async function Mentors({ searchParams }) {
                 <div className="notice-actions">
                   {mySent.has(m.user_id) ? <span className="inline-msg">You have an open request with this mentor.</span>
                     : me.can_ask && open.length < 2 && free.get(m.user_id) > 0 ? <AskMentor mentorId={m.user_id} /> : null}
+                  <Link className="btn-s" href={`/dashboard/messages?with=${m.user_id}`}>Message</Link>
                   <ReportBlock kind="user" refId={m.user_id} ownerId={m.user_id} />
                 </div>
               </article>
