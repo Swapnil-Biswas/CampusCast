@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "../../lib/supabase/server";
 import { isCollegeEmail, COLLEGE_EMAIL_ERROR } from "../../lib/college";
 import { homeFor } from "../../lib/profile";
+import { emailFailure, isEmailSendError, signInFailure } from "../../lib/authMessages";
 import { NOT_CONFIGURED_MESSAGE } from "../../lib/supabase/config";
 
 const NOT_CONFIGURED = NOT_CONFIGURED_MESSAGE;
@@ -34,14 +35,20 @@ export async function signUp(_prev, formData) {
   });
   if (error) {
     // The database trigger rejects non-college emails with a generic "Database error".
+    if (isEmailSendError(error)) {
+      console.error("[signUp]", error.status, error.code, error.message);
+      return { error: emailFailure(error), email, name };
+    }
     const msg = /database error/i.test(error.message) ? COLLEGE_EMAIL_ERROR : error.message;
     return { error: msg, email, name };
   }
 
   // Email confirmation is turned off in Supabase: the user is signed in straight away.
   if (data.session) redirect("/verify");
+  // The wording covers an address that already has an account (Supabase sends nothing then, and doesn't say so).
   return {
-    ok: `We sent a confirmation link to ${email}. Open it to confirm your email, then you'll be asked for your branch, year and student ID card.`,
+    ok: `We sent a confirmation link to ${email}. Open it to confirm your email, then you'll be asked for your branch, year and student ID card. It can take a few minutes, so check spam too.`,
+    email,
   };
 }
 
@@ -54,12 +61,26 @@ export async function signIn(_prev, formData) {
 
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
-    const msg = error.code === "email_not_confirmed"
-      ? "Please confirm your email first. Check your inbox for the link."
-      : "That email and password don't match.";
-    return { error: msg, email };
+    if (error.code !== "invalid_credentials") console.error("[signIn]", error.status, error.code, error.message);
+    return { ...signInFailure(error), email };
   }
   redirect(await homeFor(supabase, data.user.id));
+}
+
+// A new confirmation link, for people whose first one never arrived, expired or was already used.
+export async function resendConfirmation(_prev, formData) {
+  const email = String(formData.get("email") || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Please enter a valid email address." };
+  const supabase = await createClient();
+  if (!supabase) return { error: NOT_CONFIGURED };
+
+  const origin = (await headers()).get("origin");
+  const { error } = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: `${origin}/auth/callback` } });
+  if (error) {
+    console.error("[resendConfirmation]", error.status, error.code, error.message);
+    return { error: emailFailure(error) };
+  }
+  return { ok: `If ${email} is waiting to be confirmed, a new link is on its way. Open the newest email, and check spam.` };
 }
 
 // ---------- Forgot password ----------
