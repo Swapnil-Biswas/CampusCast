@@ -53,7 +53,7 @@ export default function OpportunityReader() {
         <input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://… a programme page, or a link to a PDF" disabled={pending} aria-label="Web link" />
         <button className="btn-s" type="submit" disabled={pending || !url.trim()}>{pending ? "Reading…" : "Read the link"}</button>
       </form>
-      <p className="inline-msg">Up to 3 MB. Posters, photos, PDFs and web pages with readable text work. A page that only loads its text with scripts cannot be read; save it as a PDF or screenshot instead.</p>
+      <p className="inline-msg">Files up to 10 MB; web pages up to 3 MB. Posters, photos, PDFs and web pages with readable text work. A page that only loads its text with scripts cannot be read; save it as a PDF or screenshot instead.</p>
       {error && <p className="form-msg err" role="alert">{error}</p>}
       {result && (
         <div className="form-msg" role="status">

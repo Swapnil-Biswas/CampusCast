@@ -3,6 +3,9 @@ import { aiConfig } from "../../../../lib/exams/config";
 import { sniffFile } from "../../../../lib/exams/pdf";
 import { ExtractionError } from "../../../../lib/exams/provider";
 import { readLink, LinkError, MAX_BYTES } from "../../../../lib/opportunities/linkread";
+
+// Posters and photos can be large; Gemini reads files up to about 14 MB. Web pages keep the 3 MB limit in linkread.js.
+const MAX_FILE_BYTES = 10_000_000;
 import { readToDrafts } from "../../../../lib/opportunities/read";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +37,7 @@ export async function POST(req) {
       const form = await req.formData();
       const file = form.get("file");
       if (!file || typeof file === "string") return json({ error: "Choose a file to read." }, 400);
-      if (file.size > MAX_BYTES) return json({ error: "That file is too large (over 3 MB)." }, 400);
+      if (file.size > MAX_FILE_BYTES) return json({ error: "That file is too large (over 10 MB). Compress the photo or PDF and try again." }, 400);
       const bytes = Buffer.from(await file.arrayBuffer());
       const sniff = sniffFile(bytes);
       if (!sniff.ok) return json({ error: sniff.message }, 400);
