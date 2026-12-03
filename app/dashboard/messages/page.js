@@ -20,6 +20,11 @@ export default async function Messages({ searchParams }) {
   const { data: threads, error: threadsErr } = await supabase.rpc("my_direct_threads");
   const list = threads || [];
   const current = list.find((t) => t.thread_id === one(sp.t)) || null;
+  // Opening a conversation clears its message notice (the bell count drops with it).
+  if (current) {
+    await supabase.from("notifications").update({ read_at: new Date().toISOString() })
+      .eq("user_id", user.id).eq("kind", "message").eq("ref_id", current.thread_id).is("read_at", null);
+  }
   const { data: msgs } = current
     ? await supabase.from("direct_messages").select("*").eq("thread_id", current.thread_id).order("created_at")
     : { data: [] };
