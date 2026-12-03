@@ -105,19 +105,6 @@ export async function sendMessage(requestId, body) {
 }
 
 // ---------- mentorship ----------
-export async function saveMentorProfile(input) {
-  const { supabase, user } = await requireVerified();
-  const row = { user_id: user.id, domains: list(input.domains), bio: str(input.bio, 600) || null, availability: str(input.availability, 200) || null, active: input.active !== false };
-  if (!row.domains.length) return { error: "Add at least one domain you can help with." };
-  const { error } = await supabase.from("mentor_profiles").upsert(row, { onConflict: "user_id" });
-  if (error?.code === "42501") return { error: "Only fourth-year students can mentor." };
-  return error ? fail(error) : done("/dashboard/mentors");
-}
-export async function stopMentoring() {
-  const { supabase, user } = await requireVerified();
-  const { error } = await supabase.from("mentor_profiles").delete().eq("user_id", user.id);
-  return error ? fail(error) : done("/dashboard/mentors");
-}
 export async function requestMentor(mentorId, topic, message) {
   const { supabase } = await requireVerified();
   const { error } = await supabase.rpc("request_mentor", { p_mentor: mentorId, p_topic: str(topic, 140), p_message: str(message, 500) });

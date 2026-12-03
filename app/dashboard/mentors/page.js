@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Star } from "lucide-react";
 import { requireVerified } from "../../../lib/dash/ctx";
 import { shortBranch } from "../../../lib/dash/meta";
-import { AskMentor, MentorProfileForm, RemoveMentorProfile, RequestCard } from "../../../components/dashboard/MentorUI";
+import { AskMentor, RequestCard } from "../../../components/dashboard/MentorUI";
 import { ReportBlock } from "../../../components/dashboard/Common";
 import { Tabs } from "../../../components/dashboard/Bits";
 
@@ -19,11 +19,10 @@ export default async function Mentors({ searchParams }) {
 
   // Expire old requests and close those that are no longer allowed, before anything is read.
   await supabase.rpc("mentor_tidy");
-  const [{ data: status, error: statusErr }, { data: dir }, { data: slots }, { data: mineProfile }, { data: reqs }, { data: people }] = await Promise.all([
+  const [{ data: status, error: statusErr }, { data: dir }, { data: slots }, { data: reqs }, { data: people }] = await Promise.all([
     supabase.rpc("mentorship_status"),
     supabase.rpc("mentor_directory"),
     supabase.rpc("mentor_slots"),
-    supabase.from("mentor_profiles").select("*").eq("user_id", user.id).maybeSingle(),
     supabase.from("mentor_requests").select("*, mentor_sessions(*)").order("created_at", { ascending: false }),
     supabase.rpc("mentor_people"),
   ]);
@@ -47,13 +46,11 @@ export default async function Mentors({ searchParams }) {
     <>
       <div className="page-head">
         <div><h1>Free mentorship</h1><p>Fourth-year students guide first, second and third years for free. Request a mentor, confirm a time, and rate the session afterwards.</p></div>
-        {me?.can_mentor ? <MentorProfileForm mine={mineProfile} />
-          : me && mineProfile ? <RemoveMentorProfile />
-          : me && !me.suspended ? <p className="audience">{me.can_ask ? "Mentoring others opens in year 4." : "Only fourth-year students can mentor."}</p> : null}
+        {me && !me.suspended && !me.can_mentor ? <p className="audience">{me.can_ask ? "Mentoring others opens in year 4." : "Only fourth-year students can mentor."}</p> : null}
       </div>
       {!me && <p className="form-msg err">Mentorship is not set up yet. Run <code>supabase/dashboard-15-mentorship.sql</code> in the Supabase SQL editor.</p>}
       {me?.suspended && <p className="form-msg err">An admin has paused your mentoring. Contact a college admin if you think this is a mistake.</p>}
-      {me?.can_mentor && mineProfile && <p className="inline-msg">You are mentoring {students} of 3 students{mineProfile.active ? "" : ". New requests are paused"}.</p>}
+      {me?.can_mentor && <p className="inline-msg">You are a mentor, and you are mentoring {students} of 3 students. Students can request you from the list below.</p>}
       {me && !me.study_year && <p className="inline-msg">Mentorship is for undergraduate students. If you are one and your college email does not show your year, ask a super-admin to set it.</p>}
       <Tabs tabs={TABS.map(([v, l]) => [v, v === "requests" && pendingIn ? `${l} (${pendingIn} new)` : l])} current={tab} base="/dashboard/mentors" />
 
