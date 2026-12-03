@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireVerified } from "../../../lib/dash/ctx";
 import { filterResearch, researchFields } from "../../../lib/research/rules";
 
+import OpportunityReader from "../../../components/dashboard/OpportunityReader";
 import OpportunityFilter from "../../../components/dashboard/OpportunityFilter";
 import { OpportunityCard } from "../../../components/dashboard/OpportunityView";
 
@@ -29,6 +30,7 @@ export default async function Research({ searchParams }) {
         <div><h1>Research</h1><p>Research projects and openings from faculty. Read the details, then apply the way the mentor asks.</p></div>
         {canPost === true && <Link className="btn" href="/dashboard/research/manage">My research posts</Link>}
       </div>
+      {canPost === true && <OpportunityReader />}
       {error && <p className="form-msg err">{error.message}</p>}
       <OpportunityFilter q={q} state={state} selects={[{ name: "field", label: "Field", value: field, any: "All fields", options: researchFields(all).map((f) => [f, f]) }]} />
       {!list.length ? (

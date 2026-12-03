@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireVerified } from "../../../lib/dash/ctx";
 import { filterInternships, WORK_MODES } from "../../../lib/internships/rules";
+import OpportunityReader from "../../../components/dashboard/OpportunityReader";
 import OpportunityFilter from "../../../components/dashboard/OpportunityFilter";
 import { OpportunityCard } from "../../../components/dashboard/OpportunityView";
 
@@ -29,6 +30,7 @@ export default async function Internships({ searchParams }) {
         <div><h1>Internships</h1><p>Internships posted by verified organisers and the college. Check the stipend, duration and how to apply before you go ahead.</p></div>
         {canPost === true && <Link className="btn" href="/dashboard/internships/manage">My internship posts</Link>}
       </div>
+      {canPost === true && <OpportunityReader />}
       {error && <p className="form-msg err">{error.message}</p>}
       <OpportunityFilter q={q} state={state} selects={[
         { name: "mode", label: "Work mode", value: mode, any: "Any", options: WORK_MODES },
