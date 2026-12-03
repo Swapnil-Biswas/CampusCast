@@ -69,6 +69,13 @@ export default function OpportunityEditor({ spec, post, noun, backHref, saveActi
 
   return (
     <>
+      {post.read_by_ai && (
+        <div className="form-msg opp-ai-note" role="note">
+          <b>Filled in by AI from a document.</b> Check every field against the original before you publish.
+          {post.source_path && <> <a className="link-btn" href={`/api/opportunities/file/${post.id}`} target="_blank" rel="noopener noreferrer">View the source</a></>}
+          {post.source_url && <> · <a className="link-btn" href={post.source_url} target="_blank" rel="noopener noreferrer">Source link</a></>}
+        </div>
+      )}
       <form className="form opp-form" onSubmit={save}>
         {spec.map((f) => <Field key={f.k} f={f} value={values[f.k]} onChange={set(f.k)} disabled={pending} />)}
         {errors.length > 0 && (
