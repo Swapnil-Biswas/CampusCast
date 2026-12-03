@@ -13,7 +13,11 @@
     "test:workshops": "node --test \"tests/workshops/*.test.mjs\"",
     "test:events": "node --test \"tests/events/*.test.mjs\"",
     "test:circulars": "node --test \"tests/circulars/*.test.mjs\"",
-    "test:auth": "node --test \"tests/auth/*.test.mjs\""
+    "test:auth": "node --test \"tests/auth/*.test.mjs\"",
+    "test:opportunities": "node --test \"tests/opportunities/*.test.mjs\"",
+    "test:research": "node --test \"tests/research/*.test.mjs\"",
+    "test:internships": "node --test \"tests/internships/*.test.mjs\"",
+    "test:research-db": "node supabase/tests/runtest.mjs supabase/tests/stage16.mjs dashboard-16-research-internships.sql"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

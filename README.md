@@ -307,3 +307,19 @@ Students share old question papers and class notes. Juniors pick a department, s
 
 Photos are turned into one PDF in the browser, which also drops location data. Word and PowerPoint files are not read by AI.
 Tests: `npm run test:papers` and `supabase/tests/stage11.mjs`.
+
+## Research and internships (posted by hand, published by the poster)
+
+Two pages under **Dashboard > Research** and **Dashboard > Internships**, both right under Cultural events. Nothing here is read by AI: the poster types every field, and nobody sees a post until they press **Publish** and confirm the details.
+
+- **Research** is posted by faculty (a profile marked as faculty by a super-admin) and by admins. Each post has a project title, research field, what the research is about, the mentor or lead, how to apply, an apply-by date and an optional link.
+- **Internships** are posted by admins and by club admins, who act as organisers. Each post has the role, the company or organiser, what the intern will do, work mode (on site, remote or hybrid), location, stipend per month (0 for unpaid, empty when not stated), duration, who can apply, an apply-by date, how to apply and an optional link.
+- **Students** (verified) browse published posts, search them and filter them: research by field, internships by work mode and pay. Posts with a passed deadline move to **Deadline passed**.
+- **Drafts** are private to their author and to admins. A published post must be complete (the database checks this too). A published post can be taken back to a draft; a draft can be deleted, a published one cannot.
+- **Links** must start with `https://`. Deadlines are calendar dates, read in India time.
+
+**Setup:** run `supabase/dashboard-16-research-internships.sql` in the Supabase SQL Editor (after setup.sql and dashboard-1; safe to re-run).
+
+**Not included yet:** reading a poster or PDF with AI to fill these forms. The forms are typed by hand.
+
+**Tests:** `npm run test:opportunities` (shared checks: links, dates, required fields, saving and publishing), `npm run test:research`, `npm run test:internships`, and the database checks in `supabase/tests/stage16.mjs` (`npm run test:research-db`, on an in-memory Postgres via PGlite, no database password needed).
