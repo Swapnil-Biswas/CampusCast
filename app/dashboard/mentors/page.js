@@ -42,6 +42,19 @@ export default async function Mentors({ searchParams }) {
   const students = (reqs || []).filter((r) => r.mentor_id === user.id && r.status === "accepted").length;
   const now = new Date().toISOString();
 
+  // The chat for each mentorship, so its history is there during the mentorship and after it ends.
+  const chatOf = new Map();
+  if (tab === "requests") {
+    const withThread = await Promise.all((reqs || []).filter((r) => ["accepted", "closed", "done"].includes(r.status)).map(async (r) => {
+      const other = r.mentor_id === user.id ? r.mentee_id : r.mentor_id;
+      const { data, error } = await supabase.rpc("open_direct_thread", { p_other: other });
+      return error || !data ? null : [r.id, data];
+    }));
+    const pairs = withThread.filter(Boolean);
+    const { data: msgs } = pairs.length ? await supabase.from("direct_messages").select("*").in("thread_id", pairs.map(([, t]) => t)).order("created_at") : { data: [] };
+    for (const [rid, tid] of pairs) chatOf.set(rid, { threadId: tid, msgs: (msgs || []).filter((m) => m.thread_id === tid) });
+  }
+
   return (
     <>
       <div className="page-head">
@@ -88,7 +101,7 @@ export default async function Mentors({ searchParams }) {
         <div className="feed">{reqs.map((r) => {
           const asMentor = r.mentor_id === user.id;
           const sessions = [...(r.mentor_sessions || [])].sort((a, b) => (a.created_at < b.created_at ? -1 : 1));
-          return <RequestCard key={r.id} r={r} asMentor={asMentor} sessions={sessions} now={now} ready={!!me} person={who.get(asMentor ? r.mentee_id : r.mentor_id)} />;
+          return <RequestCard key={r.id} r={r} asMentor={asMentor} sessions={sessions} now={now} ready={!!me} meId={user.id} chat={chatOf.get(r.id)} person={who.get(asMentor ? r.mentee_id : r.mentor_id)} />;
         })}</div>
       )}
     </>

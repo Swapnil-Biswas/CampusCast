@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Check, Star, X } from "lucide-react";
 import { cancelSession, completeSession, confirmSession, endMentorRequest, rateSession, requestMentor, respondMentor, scheduleSession } from "../../app/dashboard/community-actions";
 import { useAct } from "./Common";
+import { DirectChat } from "./MessagesUI";
 
 export function AskMentor({ mentorId }) {
   const { msg, pending, act } = useAct();
@@ -54,7 +55,7 @@ function Session({ s, r, asMentor, now, ready }) {
 }
 
 // One mentoring request with everything that can happen to it.
-export function RequestCard({ r, sessions, asMentor, person, now, ready }) {
+export function RequestCard({ r, sessions, asMentor, person, now, ready, meId, chat }) {
   const { msg, pending, act } = useAct();
   const [at, setAt] = useState(""); const [note, setNote] = useState("");
   const booked = sessions.some((s) => (s.status === "proposed" || s.status === "scheduled") && Date.parse(s.scheduled_at) > Date.parse(now));
@@ -67,6 +68,7 @@ export function RequestCard({ r, sessions, asMentor, person, now, ready }) {
       {r.message && <p>“{r.message}”</p>}
       {r.closed_reason && <p className="inline-msg">{r.closed_reason}</p>}
       {sessions.map((s) => <Session key={s.id} s={s} r={r} asMentor={asMentor} now={now} ready={ready} />)}
+      {chat && <details className="notice-chat" style={{ marginTop: 8 }}><summary>Chat history with {person?.full_name || "them"}</summary><DirectChat threadId={chat.threadId} me={meId} otherName={person?.full_name || "Student"} initial={chat.msgs} /></details>}
       <div className="notice-actions">
         {ready && asMentor && r.status === "pending" && <>
           <button className="btn-s clay" disabled={pending} onClick={() => act(() => respondMentor(r.id, true))}><Check size={16} /> Accept</button>
