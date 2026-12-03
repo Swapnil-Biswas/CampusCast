@@ -84,3 +84,12 @@ test("a failed poster save says what to do", () => {
   assert.match(storageProblem("new row violates row-level security policy"), /not allowed/);
   assert.match(storageProblem("disk full"), /Could not keep the file: disk full/);
 });
+
+import { REGISTRY } from "../../lib/opportunities/read.js";
+import { KINDS as REGISTRY_KINDS } from "../../lib/opportunities/kinds.js";
+test("every kind the reader can produce has a table to save into", () => {
+  for (const k of ["research", "internship"]) {
+    assert.ok(REGISTRY_KINDS[REGISTRY[k]], `${k} must map to a registered kind`);
+    assert.ok(REGISTRY_KINDS[REGISTRY[k]].table, `${k} must have a table`);
+  }
+});
