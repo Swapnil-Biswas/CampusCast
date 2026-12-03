@@ -539,3 +539,21 @@ button.chip:hover:not(:disabled), label.chip:hover, a.chip:hover, .checks label:
 
 @media (prefers-reduced-motion: reduce) { .btn-s, .dash .icon-btn, button.chip, label.chip, a.chip { transition: none; } }
 @media (max-width: 820px) { .btn-s { min-height: 40px; } .dash .link-btn { min-height: 40px; } }
+
+/* Research and internships (hand-written posts) */
+.opp-filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin: 0 0 18px; }
+.opp-filters .field { min-width: 150px; flex: 1 1 150px; }
+.opp-filters input[type="search"], .opp-filters select { font: inherit; color: inherit; background: var(--card); border: 1.5px solid var(--ink); border-radius: 10px; padding: 8px 10px; width: 100%; }
+.opp-card.over { opacity: .8; }
+.opp-details { margin-top: 4px; }
+.opp-details summary { cursor: pointer; font-weight: 700; color: var(--clay); }
+.opp-details h4 { margin: 12px 0 4px; font-size: 14px; }
+.opp-text { margin: 0; white-space: pre-wrap; line-height: 1.5; }
+.opp-panel { max-width: 760px; margin-top: 24px; padding: 18px; background: var(--card); border: 1.5px dashed var(--line); border-radius: 14px; display: grid; gap: 10px; }
+.opp-panel h2 { margin: 0; font-family: var(--font-d); font-size: 20px; }
+.opp-panel p { margin: 0; }
+.opp-check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.opp-check input { margin-top: 3px; }
+.opp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.opp-list li { background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.opp-list a { font-weight: 700; color: inherit; }
