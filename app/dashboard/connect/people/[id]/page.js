@@ -71,9 +71,10 @@ export default async function Person({ params }) {
           : <span className="audience">{p.is_me ? "You have not added a LinkedIn link." : `${first} has not added a LinkedIn link.`}</span>}
         {gh && <a className="btn-s" href={gh} target="_blank" rel="noopener noreferrer nofollow">GitHub</a>}
         {p.email && <a className="btn-s" href={`mailto:${p.email}`}>{p.email}</a>}
+        {!p.is_me && <Link className="btn-s" href={`/dashboard/messages?with=${p.id}`}>Message {first}</Link>}
         {!p.is_me && <ReportBlock kind="user" refId={p.id} ownerId={p.id} />}
       </div>
-      {li && !p.is_me && <p className="audience">CampusCast has no chat. Connect with {first} on LinkedIn to take the conversation further. The link opens in a new tab.</p>}
+      {!p.is_me && <p className="audience">Messages here are text only and visible to the two of you.{li ? ` You can also reach ${first} on LinkedIn.` : ""}</p>}
 
       {nothing && <div className="empty"><h2>{p.is_me ? "Your profile is empty" : `${first} has not added anything yet`}</h2><p>{p.is_me ? "Add the essentials in the editor, or fill it from your resume." : "Check back later."}</p></div>}
 
