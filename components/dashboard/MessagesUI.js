@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Send } from "lucide-react";
 import { browserClient } from "../../lib/supabase/client";
+import { ReportBlock } from "./Common";
 
 // The list of conversations, newest first. The open one is marked.
 export function ThreadList({ threads, currentId }) {
@@ -55,7 +56,7 @@ export function DirectChat({ threadId, me, otherName, initial }) {
         {msgs.map((m) => (
           <div key={m.id} className={"bubble" + (m.sender_id === me ? " me" : "")}>
             <span>{m.body}</span>
-            <small>{new Date(m.created_at).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}</small>
+            <small>{new Date(m.created_at).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}{m.sender_id !== me && <> · <ReportBlock kind="message" refId={m.id} ownerId={m.sender_id} /></>}</small>
           </div>
         ))}
         <div ref={end} />
