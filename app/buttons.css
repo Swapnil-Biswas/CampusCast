@@ -1,0 +1,78 @@
+/* One button language for the whole site: pill shapes with a solid "key" edge that lifts on hover and
+   presses down on click. No underlined links anywhere. Loaded after globals.css and sections.css.
+   The dashboard's own buttons follow the same rules at the end of app/dashboard/dashboard.css. */
+:root { --btn-clay: #cf4a27; --btn-clay-hover: #b8401f; --btn-ease: cubic-bezier(0.2, 0.85, 0.2, 1); }
+
+a, a:hover { text-decoration: none; }
+
+/* ---------- main buttons ---------- */
+.btn, .lp-btn, .pill-sm, .nav-cta {
+  --edge: var(--ink);
+  border: 2px solid var(--ink); border-radius: 999px; font-family: var(--font-b); font-weight: 700; line-height: 1.2;
+  box-shadow: 0 4px 0 var(--edge); cursor: pointer; -webkit-user-select: none; user-select: none;
+  transition: transform 0.18s var(--btn-ease), box-shadow 0.18s var(--btn-ease), background-color 0.18s, color 0.18s, translate 0.35s var(--btn-ease);
+}
+.btn:hover:not(:disabled), .lp-btn:hover:not(:disabled), .pill-sm:hover:not(:disabled), .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--edge); }
+.btn:active:not(:disabled), .lp-btn:active:not(:disabled), .pill-sm:active:not(:disabled), .nav-cta:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); transition-duration: 0.06s; }
+.btn:disabled, .lp-btn:disabled, .pill-sm:disabled { opacity: 0.6; box-shadow: 0 2px 0 var(--edge); transform: none; cursor: progress; }
+:is(.btn, .lp-btn, .pill-sm, .nav-cta, .nav-signin, .nav-user, .nav-links a, .link-btn, .forgot-link, .auth-alt a):focus-visible { outline: 3px solid var(--clay); outline-offset: 4px; }
+
+.btn svg, .lp-btn svg { flex: none; transition: transform 0.25s var(--btn-ease); }
+.btn:hover:not(:disabled) svg:last-child:not(:first-child), .lp-btn:hover svg:last-child { transform: translateX(3px); }
+
+.btn-primary, .btn-clay, .lp-btn-clay { background: var(--btn-clay); color: #fff; }
+.btn-primary:hover:not(:disabled), .btn-clay:hover:not(:disabled), .lp-btn-clay:hover:not(:disabled) { background: var(--btn-clay-hover); }
+.btn-ghost, .btn-line, .lp-btn-line { background: #fffdf5; color: var(--ink); }
+.lp-btn-line:hover:not(:disabled) { background: var(--mustard); color: var(--ink); }
+.lp-btn-dark { --edge: var(--clay); background: var(--ink); border-color: var(--ink); color: var(--cream); }
+.lp-btn-dark:hover:not(:disabled) { background: #33302a; border-color: var(--ink); }
+
+/* ---------- top bar ---------- */
+.pill-sm { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 22px; font-size: 14px; background: var(--mustard); color: var(--ink); box-shadow: 0 3px 0 var(--edge); }
+.pill-sm:hover:not(:disabled) { background: #f7c35a; box-shadow: 0 5px 0 var(--edge); }
+.nav-auth { gap: 10px; }
+.nav-auth button.pill-sm { font-family: var(--font-b); }
+.nav-cta { box-shadow: 0 3px 0 var(--clay); --edge: var(--clay); }
+
+.nav-signin, .nav-user {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border: 2px solid transparent; border-radius: 999px;
+  font-size: 14px; font-weight: 700; white-space: nowrap; transition: background-color 0.18s, border-color 0.18s;
+}
+.nav-signin:hover, .nav-user:hover { background: rgba(27, 26, 23, 0.07); border-color: rgba(27, 26, 23, 0.12); }
+
+.nav-links { gap: 6px; }
+.nav-links a { padding: 9px 16px; border: 0; border-radius: 999px; transition: background-color 0.18s, color 0.18s; }
+.nav-links a:hover { background: rgba(232, 96, 60, 0.13); color: #a93c1c; }
+
+/* ---------- text links on sign-in, sign-up and verification pages ---------- */
+.auth-alt a {
+  display: inline-flex; align-items: center; min-height: 34px; margin-left: 4px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 999px;
+  background: #fffdf5; font-weight: 800; box-shadow: 0 3px 0 var(--ink); transition: transform 0.18s var(--btn-ease), box-shadow 0.18s var(--btn-ease);
+}
+.auth-alt a:hover { transform: translateY(-2px); box-shadow: 0 5px 0 var(--ink); }
+.auth-alt a:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.forgot-link, .link-btn {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px;
+  background: rgba(255, 253, 245, 0.65); font-weight: 800; transition: background-color 0.18s, transform 0.18s var(--btn-ease);
+}
+.forgot-link:hover, .link-btn:hover:not(:disabled) { background: #fffdf5; transform: translateY(-1px); }
+.form-msg a { font-weight: 800; color: #8f3015; }
+.form-msg a:hover { color: var(--ink); }
+
+/* ---------- landing footer ---------- */
+.lp-foot nav a { transition: color 0.18s; }
+.lp-foot nav a:hover { color: var(--clay); }
+
+@media (max-width: 900px) {
+  .auth-alt a { min-height: 40px; }
+  .forgot-link, .link-btn { min-height: 40px; }
+}
+@media (max-width: 400px) {
+  .nav .nav-auth { gap: 4px; }
+  .nav .nav-auth .pill-sm { padding: 7px 14px; font-size: 13px; }
+  .nav .nav-signin { padding: 0 8px; font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .lp-btn, .pill-sm, .nav-cta, .auth-alt a, .forgot-link, .link-btn { transition: none; }
+}

@@ -1,6 +1,7 @@
 import { Bricolage_Grotesque, Instrument_Sans, Instrument_Serif, DM_Mono } from "next/font/google";
 import "./globals.css";
 import "./sections.css";
+import "./buttons.css";
 
 // Expressive, tightly-set display face for the big headlines.
 const display = Bricolage_Grotesque({ subsets: ["latin"], weight: ["500", "700", "800"], variable: "--font-display", display: "swap" });
