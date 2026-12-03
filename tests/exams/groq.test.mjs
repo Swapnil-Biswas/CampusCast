@@ -160,7 +160,7 @@ test("Groq cannot read a photo: it steps aside without a request, and Gemini rea
   });
   assert.equal(r.provider, "gemini");
   assert.equal(seen, "image/jpeg");
-  assert.deepEqual(r.tried, [{ provider: "groq", code: "image_unsupported" }]);
+  assert.deepEqual(r.tried, [], "groq is skipped for a photo, so it is not even asked");
 });
 
 import { extractWithOpenRouter } from "../../lib/exams/openrouter.js";
