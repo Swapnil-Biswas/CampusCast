@@ -1,5 +1,5 @@
 // A notice when someone messages you (dashboard-22). Offline:
-//   node supabase/tests/runtest.mjs supabase/tests/stage22.mjs dashboard-15-mentorship.sql dashboard-18-chat.sql dashboard-22-message-alerts.sql
+//   node supabase/tests/runtest.mjs supabase/tests/stage22.mjs dashboard-15-mentorship.sql dashboard-18-chat.sql dashboard-22-message-alerts.sql dashboard-23-message-settings.sql
 import fs from "node:fs";
 import { run } from "../../scripts/rls-harness.mjs";
 
@@ -34,6 +34,17 @@ await run("Stage 22: message notices", async (t) => {
   await send(a, thread, "Still around?");
   n = await notices(b, thread);
   t.check("after reading, the next message adds a new notice", n.length === 2 && n[0].read_at !== null && n[1].read_at === null);
+
+  // --- a switch that turns chat notices off, per person ---
+  const quiet = await t.user("quiet", {});
+  const quietThread = (await t.as(a, "select public.open_direct_thread($1) id", [quiet])).rows[0].id;
+  await t.admin("insert into public.notification_prefs (user_id, messages) values ($1, false)", [quiet]);
+  await send(a, quietThread, "Are you free?");
+  t.check("a person who turned notices off gets no notice", (await notices(quiet, quietThread)).length === 0);
+  t.check("the sender with notices on still gets their sent notice", (await t.admin("select count(*)::int n from public.notifications where user_id = $1 and kind = 'message_sent' and ref_id = $2", [a, quietThread])).rows[0].n === 1);
+  await send(quiet, quietThread, "Yes, later");
+  t.check("a person with notices off gets no sent notice either", (await t.admin("select count(*)::int n from public.notifications where user_id = $1 and kind = 'message_sent' and ref_id = $2", [quiet, quietThread])).rows[0].n === 0);
+  t.check("the other person still gets a notice from them", (await notices(a, quietThread)).length === 1 && (await notices(a, quietThread))[0].title === "New message from Test quiet");
 
   const sql = fs.readFileSync(new URL("../dashboard-22-message-alerts.sql", import.meta.url), "utf8");
   const again = await t.admin(sql).then(() => null, (e) => e.message);
