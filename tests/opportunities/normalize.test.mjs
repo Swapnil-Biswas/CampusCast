@@ -77,3 +77,10 @@ test("the tool schema asks for a list of items and nothing else", () => {
   assert.deepEqual(OPPORTUNITY_TOOL.input_schema.required, ["items"]);
   assert.equal(OPPORTUNITY_TOOL.input_schema.properties.items.maxItems, 15);
 });
+
+import { storageProblem } from "../../lib/opportunities/read.js";
+test("a failed poster save says what to do", () => {
+  assert.match(storageProblem("Bucket not found"), /dashboard-17/);
+  assert.match(storageProblem("new row violates row-level security policy"), /not allowed/);
+  assert.match(storageProblem("disk full"), /Could not keep the file: disk full/);
+});
