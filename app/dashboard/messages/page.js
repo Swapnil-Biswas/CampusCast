@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { requireVerified } from "../../../lib/dash/ctx";
 import { timeAgo } from "../../../lib/dash/meta";
 import { DirectChat, ThreadList } from "../../../components/dashboard/MessagesUI";
+import { HISTORY_PAGE } from "../../../lib/messages/history";
 
 export const metadata = { title: "Messages" };
 
@@ -25,9 +26,10 @@ export default async function Messages({ searchParams }) {
     await supabase.from("notifications").update({ read_at: new Date().toISOString() })
       .eq("user_id", user.id).eq("kind", "message").eq("ref_id", current.thread_id).is("read_at", null);
   }
-  const { data: msgs } = current
-    ? await supabase.from("direct_messages").select("*").eq("thread_id", current.thread_id).order("created_at")
+  const { data: latest } = current
+    ? await supabase.from("direct_messages").select("*").eq("thread_id", current.thread_id).order("created_at", { ascending: false }).limit(HISTORY_PAGE)
     : { data: [] };
+  const msgs = (latest || []).slice().reverse();
 
   return (
     <>
