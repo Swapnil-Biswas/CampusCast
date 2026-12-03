@@ -2,9 +2,22 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { signIn, signUp } from "../../app/auth/actions";
+import { resendConfirmation, signIn, signUp } from "../../app/auth/actions";
 
-export default function AuthForm({ mode, defaultEmail = "", notice = "" }) {
+// "Send a new confirmation link" for one address.
+function Resend({ email }) {
+  const [state, action, pending] = useActionState(resendConfirmation, null);
+  return (
+    <form action={action} className="auth-resend">
+      <input type="hidden" name="email" value={email} />
+      {state?.ok && <p className="form-ok" role="status">{state.ok}</p>}
+      {state?.error && <p className="form-msg" role="alert">{state.error}</p>}
+      <button type="submit" className="link-btn" disabled={pending}>{pending ? "Sending…" : "Send a new confirmation link"}</button>
+    </form>
+  );
+}
+
+export default function AuthForm({ mode, defaultEmail = "", notice = null }) {
   const isSignUp = mode === "signup";
   const [state, action, pending] = useActionState(isSignUp ? signUp : signIn, null);
 
@@ -13,14 +26,18 @@ export default function AuthForm({ mode, defaultEmail = "", notice = "" }) {
       <div className="auth-done" role="status">
         <p className="thanks">Check your inbox</p>
         <p>{state.ok}</p>
+        <Resend email={state.email} />
+        <p className="auth-alt">Already confirmed, or signed up before? <Link href="/signin">Sign in</Link> or <Link href="/forgot-password">reset your password</Link>.</p>
       </div>
     );
   }
 
-  const message = state?.error || notice;
+  const message = state?.error || (notice && !notice.ok ? notice.text : "");
 
   return (
+    <>
     <form className="auth-form" action={action}>
+      {notice?.ok && !state?.error && <p className="form-ok" role="status">{notice.text}</p>}
       {isSignUp && (
         <label className="field">
           <span>Full name</span>
@@ -53,5 +70,7 @@ export default function AuthForm({ mode, defaultEmail = "", notice = "" }) {
         <Link href={isSignUp ? "/signin" : "/signup"}>{isSignUp ? "Sign in" : "Create an account"}</Link>
       </p>
     </form>
+    {state?.unconfirmed && <Resend key={state.email} email={state.email} />}
+    </>
   );
 }

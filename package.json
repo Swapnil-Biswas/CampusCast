@@ -12,7 +12,8 @@
     "test:hackathons": "node --test \"tests/hackathons/*.test.mjs\"",
     "test:workshops": "node --test \"tests/workshops/*.test.mjs\"",
     "test:events": "node --test \"tests/events/*.test.mjs\"",
-    "test:circulars": "node --test \"tests/circulars/*.test.mjs\""
+    "test:circulars": "node --test \"tests/circulars/*.test.mjs\"",
+    "test:auth": "node --test \"tests/auth/*.test.mjs\""
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

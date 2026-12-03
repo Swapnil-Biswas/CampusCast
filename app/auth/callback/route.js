@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createClient } from "../../../lib/supabase/server";
+import { failedLinkPath } from "../../../lib/authMessages";
 
 // Links in Supabase emails land here: sign-up confirmations and password resets.
 // Swap the one-time code for a session, then send the user to the right next step.
@@ -31,5 +32,5 @@ export async function GET(request) {
       return NextResponse.redirect(`${origin}/verify`);
     }
   }
-  return NextResponse.redirect(`${origin}/${isReset ? "forgot-password?error=link" : "signin?error=link"}`);
+  return NextResponse.redirect(`${origin}/${failedLinkPath({ hasCode: Boolean(code), isReset })}`);
 }

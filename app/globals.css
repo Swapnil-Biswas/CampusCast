@@ -74,6 +74,8 @@ a { color: inherit; }
 .link-btn { font: inherit; font-weight: 800; color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; }
 .link-btn:disabled { opacity: 0.6; cursor: progress; }
 .auth-done { display: grid; gap: 10px; font-size: 17px; font-weight: 600; }
+.auth-resend { display: grid; gap: 10px; justify-items: center; margin-top: 14px; }
+.auth-resend .form-ok, .auth-resend .form-msg { margin: 0; }
 .nav-user { display: inline-flex; align-items: center; gap: 6px; }
 .field-hint { font-size: 13.5px; font-weight: 600; color: var(--muted-fg); }
 .field select {
