@@ -21,6 +21,7 @@
     "test:mentorship-db": "node supabase/tests/runtest.mjs supabase/tests/stage15.mjs dashboard-15-mentorship.sql",
     "test:mentor-listing-db": "node supabase/tests/runtest.mjs supabase/tests/stage19.mjs dashboard-15-mentorship.sql dashboard-19-mentor-listing.sql dashboard-20-mentor-from-profile.sql dashboard-21-college-email-formats.sql",
     "test:chat-db": "node supabase/tests/runtest.mjs supabase/tests/stage18.mjs dashboard-15-mentorship.sql dashboard-18-chat.sql",
+    "test:message-alerts-db": "node supabase/tests/runtest.mjs supabase/tests/stage22.mjs dashboard-15-mentorship.sql dashboard-18-chat.sql dashboard-22-message-alerts.sql",
     "test:research-db":"node supabase/tests/runtest.mjs supabase/tests/stage16.mjs dashboard-16-research-internships.sql dashboard-17-opportunity-reading.sql"
   },
   "dependencies": {
