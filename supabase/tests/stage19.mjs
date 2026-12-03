@@ -25,6 +25,15 @@ await run("Stage 19: fourth years are mentors from their profile", async (t) => 
   const m4blocked = await student("fourth-blocked", 4);
   const m4sus = await student("fourth-suspended", 4);
   const grad = await student("graduate", 5);
+  // Older email format: 1by23cs238@bmsit.in. The batch is the two digits after "1by".
+  const oldFourth = await t.user("old-format-fourth", {});
+  await t.admin("update auth.users set email = $2 where id = $1", [oldFourth, `1by${String((start - 4 + 1) % 100).padStart(2, "0")}cs${++roll}@bmsit.in`]);
+  const oldFirst = await t.user("old-format-first", {});
+  await t.admin("update auth.users set email = $2 where id = $1", [oldFirst, `1by${String((start - 1 + 1) % 100).padStart(2, "0")}cs${++roll}@bmsit.in`]);
+  t.check("an older-format email gives the year of study", (await t.admin("select public.study_year($1) y", [oldFourth])).rows[0].y === 4);
+  t.check("an older-format first year gives year 1", (await t.admin("select public.study_year($1) y", [oldFirst])).rows[0].y === 1);
+  t.check("an older-format fourth year is listed", (await listed(y1)).includes(oldFourth));
+  t.check("an older-format first year is not listed", !(await listed(y1)).includes(oldFirst));
 
   // --- who appears ---
   t.check("a fourth year with no profile is listed", (await listed(y1)).includes(m4));
