@@ -35,3 +35,14 @@ test("a PDF can still fall back from a busy reader to a backup", async () => {
   });
   assert.equal(out.provider, "groq");
 });
+
+test("a photo goes to OpenRouter, but a private file such as a resume photo does not", async () => {
+  const providers = [{ provider: "openrouter", apiKey: "o" }];
+  const out = await extractWithFallback({ providers, pdf: photo, mime: "image/jpeg", extractors: { openrouter: ok } });
+  assert.equal(out.provider, "openrouter");
+  await assert.rejects(
+    extractWithFallback({ providers, pdf: photo, mime: "image/jpeg", task: { privateFile: true }, extractors: { openrouter: ok } }),
+    { code: "image_unsupported" },
+  );
+});
+
