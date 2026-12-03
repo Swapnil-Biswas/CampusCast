@@ -217,7 +217,7 @@ test("the hackathon task is a different job on the same shared AI code, and the 
 test("the fallback chain carries the hackathon task to every provider", async () => {
   const seen = [];
   const mk = (tag, fail) => async (a) => { seen.push([tag, a.task?.tool.name]); if (fail) { const { ExtractionError } = await import("../../lib/exams/provider.js"); throw new ExtractionError("busy", "busy", true); } return { input: {}, model: tag }; };
-  const r = await extractWithFallback({ providers: [{ provider: "gemini", apiKey: "a" }, { provider: "groq", apiKey: "b" }], pdf: jpeg, mime: "image/jpeg", task: HACKATHON_TASK, filename: "p.jpg", departments: [], extractors: { gemini: mk("gemini", true), groq: mk("groq", false) } });
+  const r = await extractWithFallback({ providers: [{ provider: "gemini", apiKey: "a" }, { provider: "groq", apiKey: "b" }], pdf: jpeg, mime: "application/pdf", task: HACKATHON_TASK, filename: "p.pdf", departments: [], extractors: { gemini: mk("gemini", true), groq: mk("groq", false) } });
   assert.equal(r.provider, "groq");
   assert.deepEqual(seen, [["gemini", "record_hackathon"], ["groq", "record_hackathon"]]);
 });
