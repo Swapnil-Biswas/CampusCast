@@ -20,12 +20,15 @@ await run("Stage 22: message notices", async (t) => {
   t.check("the other person gets one notice", n.length === 1, JSON.stringify(n));
   t.check("the notice names the sender and links to the thread", n[0] && n[0].title === "New message from Test sender" && n[0].url === `/dashboard/messages?t=${thread}`);
   t.check("the notice shows the message", n[0] && n[0].body === "Hi, which DSA book?");
-  t.check("the sender gets no notice for their own message", (await notices(a, thread)).length === 0);
+  const sent = (await t.admin("select title, read_at from public.notifications where user_id = $1 and kind = 'message_sent' and ref_id = $2", [a, thread])).rows;
+  t.check("the sender gets a sent notice that names the receiver", sent.length === 1 && sent[0].title === "Message sent to Test reader");
+  t.check("the sent notice is already read, so the bell does not count it", sent.length === 1 && sent[0].read_at !== null);
   t.check("an outsider gets no notice", (await notices(c, thread)).length === 0);
 
   await send(a, thread, "Are you there?");
   n = await notices(b, thread);
   t.check("a second message updates the same unread notice", n.length === 1 && n[0].body === "Are you there?");
+  t.check("the sender still has one sent notice", (await t.admin("select count(*)::int n from public.notifications where user_id = $1 and kind = 'message_sent' and ref_id = $2", [a, thread])).rows[0].n === 1);
 
   await t.admin("update public.notifications set read_at = now() where user_id = $1 and ref_id = $2", [b, thread]);
   await send(a, thread, "Still around?");
