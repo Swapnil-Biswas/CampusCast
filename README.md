@@ -297,6 +297,10 @@ Fourth-year students mentor first, second and third years for free. The database
 
 **Test:** `supabase/tests/stage15.mjs`. Offline: `node supabase/tests/runtest.mjs supabase/tests/stage15.mjs dashboard-15-mentorship.sql` (the runner comes with the Connect profiles pull request).
 
+**Messages:** run `supabase/dashboard-18-chat.sql` in the Supabase SQL Editor (after dashboard-1 and dashboard-4; safe to re-run). Any verified student can text any other verified student from the Messages page, or from a mentor's card. Chat is text only and updates live through Supabase Realtime.
+
+**Test:** `supabase/tests/stage18.mjs`. Offline: `npm run test:chat-db`.
+
 ## Notes and question papers
 
 Students share old question papers and class notes. Juniors pick a department, semester, exam (IA 1, IA 2, IA 3, Final) and course.
