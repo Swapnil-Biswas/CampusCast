@@ -79,11 +79,11 @@ export function FoundForm({ userId }) {
     <form className="form" style={{ maxWidth: 560 }} onSubmit={submit}>
       <div className="field">
         <span className="lab">Did you lose it or find it?</span>
-        <div className="filters">
+        <div className="filters" role="group" aria-label="Lost or found">
           {Object.entries(FOUND_KINDS).map(([k, label]) => (
-            <label key={k} className={"chip" + (kind === k ? " on" : "")} style={{ cursor: "pointer" }}>
-              <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} style={{ position: "absolute", opacity: 0 }} /> {label}
-            </label>
+            <button key={k} type="button" className={"chip" + (kind === k ? " on" : "")} aria-pressed={kind === k} onClick={() => setKind(k)} style={{ cursor: "pointer", font: "inherit" }}>
+              {label}
+            </button>
           ))}
         </div>
       </div>
