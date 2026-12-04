@@ -2,8 +2,9 @@ import Link from "next/link";
 import { Star } from "lucide-react";
 import { requireVerified } from "../../../lib/dash/ctx";
 import { shortBranch } from "../../../lib/dash/meta";
-import { AskMentor, MentorProfileForm, RemoveMentorProfile, RequestCard } from "../../../components/dashboard/MentorUI";
+import { AskMentor, RequestCard } from "../../../components/dashboard/MentorUI";
 import { ReportBlock } from "../../../components/dashboard/Common";
+import { HISTORY_PAGE } from "../../../lib/messages/history";
 import { Tabs } from "../../../components/dashboard/Bits";
 
 export const metadata = { title: "Free mentorship" };
@@ -19,11 +20,10 @@ export default async function Mentors({ searchParams }) {
 
   // Expire old requests and close those that are no longer allowed, before anything is read.
   await supabase.rpc("mentor_tidy");
-  const [{ data: status, error: statusErr }, { data: dir }, { data: slots }, { data: mineProfile }, { data: reqs }, { data: people }] = await Promise.all([
+  const [{ data: status, error: statusErr }, { data: dir }, { data: slots }, { data: reqs }, { data: people }] = await Promise.all([
     supabase.rpc("mentorship_status"),
     supabase.rpc("mentor_directory"),
     supabase.rpc("mentor_slots"),
-    supabase.from("mentor_profiles").select("*").eq("user_id", user.id).maybeSingle(),
     supabase.from("mentor_requests").select("*, mentor_sessions(*)").order("created_at", { ascending: false }),
     supabase.rpc("mentor_people"),
   ]);
@@ -43,17 +43,29 @@ export default async function Mentors({ searchParams }) {
   const students = (reqs || []).filter((r) => r.mentor_id === user.id && r.status === "accepted").length;
   const now = new Date().toISOString();
 
+  // The chat for each mentorship, so its history is there during the mentorship and after it ends.
+  const chatOf = new Map();
+  if (tab === "requests") {
+    const withThread = await Promise.all((reqs || []).filter((r) => ["accepted", "closed", "done"].includes(r.status)).map(async (r) => {
+      const other = r.mentor_id === user.id ? r.mentee_id : r.mentor_id;
+      const { data, error } = await supabase.rpc("open_direct_thread", { p_other: other });
+      return error || !data ? null : [r.id, data];
+    }));
+    const pairs = withThread.filter(Boolean);
+    const perThread = await Promise.all(pairs.map(([rid, tid]) => supabase.from("direct_messages").select("*").eq("thread_id", tid).order("created_at", { ascending: false }).limit(HISTORY_PAGE)
+      .then(({ data }) => [rid, tid, (data || []).slice().reverse()])));
+    for (const [rid, tid, list] of perThread) chatOf.set(rid, { threadId: tid, msgs: list });
+  }
+
   return (
     <>
       <div className="page-head">
         <div><h1>Free mentorship</h1><p>Fourth-year students guide first, second and third years for free. Request a mentor, confirm a time, and rate the session afterwards.</p></div>
-        {me?.can_mentor ? <MentorProfileForm mine={mineProfile} />
-          : me && mineProfile ? <RemoveMentorProfile />
-          : me && !me.suspended ? <p className="audience">{me.can_ask ? "Mentoring others opens in year 4." : "Only fourth-year students can mentor."}</p> : null}
+        {me && !me.suspended && !me.can_mentor ? <p className="audience">{me.can_ask ? "Mentoring others opens in year 4." : "Only fourth-year students can mentor."}</p> : null}
       </div>
       {!me && <p className="form-msg err">Mentorship is not set up yet. Run <code>supabase/dashboard-15-mentorship.sql</code> in the Supabase SQL editor.</p>}
       {me?.suspended && <p className="form-msg err">An admin has paused your mentoring. Contact a college admin if you think this is a mistake.</p>}
-      {me?.can_mentor && mineProfile && <p className="inline-msg">You are mentoring {students} of 3 students{mineProfile.active ? "" : ". New requests are paused"}.</p>}
+      {me?.can_mentor && <p className="inline-msg">You are a mentor, and you are mentoring {students} of 3 students. Students can request you from the list below.</p>}
       {me && !me.study_year && <p className="inline-msg">Mentorship is for undergraduate students. If you are one and your college email does not show your year, ask a super-admin to set it.</p>}
       <Tabs tabs={TABS.map(([v, l]) => [v, v === "requests" && pendingIn ? `${l} (${pendingIn} new)` : l])} current={tab} base="/dashboard/mentors" />
 
@@ -78,6 +90,7 @@ export default async function Mentors({ searchParams }) {
                 <div className="notice-actions">
                   {mySent.has(m.user_id) ? <span className="inline-msg">You have an open request with this mentor.</span>
                     : me.can_ask && open.length < 2 && free.get(m.user_id) > 0 ? <AskMentor mentorId={m.user_id} /> : null}
+                  <Link className="btn-s" href={`/dashboard/messages?with=${m.user_id}`}>Message</Link>
                   <ReportBlock kind="user" refId={m.user_id} ownerId={m.user_id} />
                 </div>
               </article>
@@ -90,7 +103,7 @@ export default async function Mentors({ searchParams }) {
         <div className="feed">{reqs.map((r) => {
           const asMentor = r.mentor_id === user.id;
           const sessions = [...(r.mentor_sessions || [])].sort((a, b) => (a.created_at < b.created_at ? -1 : 1));
-          return <RequestCard key={r.id} r={r} asMentor={asMentor} sessions={sessions} now={now} ready={!!me} person={who.get(asMentor ? r.mentee_id : r.mentor_id)} />;
+          return <RequestCard key={r.id} r={r} asMentor={asMentor} sessions={sessions} now={now} ready={!!me} meId={user.id} chat={chatOf.get(r.id)} person={who.get(asMentor ? r.mentee_id : r.mentor_id)} />;
         })}</div>
       )}
     </>

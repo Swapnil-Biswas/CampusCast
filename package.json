@@ -15,9 +15,14 @@
     "test:circulars": "node --test \"tests/circulars/*.test.mjs\"",
     "test:auth": "node --test \"tests/auth/*.test.mjs\"",
     "test:opportunities": "node --test \"tests/opportunities/*.test.mjs\"",
+    "test:college": "node --test \"tests/college/*.test.mjs\"",
     "test:research": "node --test \"tests/research/*.test.mjs\"",
     "test:internships": "node --test \"tests/internships/*.test.mjs\"",
-    "test:research-db": "node supabase/tests/runtest.mjs supabase/tests/stage16.mjs dashboard-16-research-internships.sql dashboard-17-opportunity-reading.sql"
+    "test:mentorship-db": "node supabase/tests/runtest.mjs supabase/tests/stage15.mjs dashboard-15-mentorship.sql",
+    "test:mentor-listing-db": "node supabase/tests/runtest.mjs supabase/tests/stage19.mjs dashboard-15-mentorship.sql dashboard-19-mentor-listing.sql dashboard-20-mentor-from-profile.sql dashboard-21-college-email-formats.sql",
+    "test:chat-db": "node supabase/tests/runtest.mjs supabase/tests/stage18.mjs dashboard-15-mentorship.sql dashboard-18-chat.sql",
+    "test:message-alerts-db": "node supabase/tests/runtest.mjs supabase/tests/stage22.mjs dashboard-15-mentorship.sql dashboard-18-chat.sql dashboard-22-message-alerts.sql dashboard-23-message-settings.sql",
+    "test:research-db":"node supabase/tests/runtest.mjs supabase/tests/stage16.mjs dashboard-16-research-internships.sql dashboard-17-opportunity-reading.sql"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

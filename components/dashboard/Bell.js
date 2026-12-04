@@ -25,8 +25,9 @@ export default function NotificationBell({ userId, initialUnread }) {
     const ch = sb.channel(`notifications:${userId}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, (payload) => {
         const n = payload.new;
-        setUnread((u) => u + 1);
         setItems((cur) => (cur ? [n, ...cur].slice(0, 20) : cur));
+        if (n.read_at) return; // already read (e.g. a notice of your own): listed, but no count or alert
+        setUnread((u) => u + 1);
         setToast(n);
         if (n.urgency > 1) setTimeout(() => setToast((t) => (t && t.id === n.id ? null : t)), 7000);
         if (typeof navigator !== "undefined" && navigator.vibrate && n.urgency <= 1) navigator.vibrate([120, 60, 120]);
