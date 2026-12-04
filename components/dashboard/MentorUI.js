@@ -1,41 +1,9 @@
 "use client";
 import { useState } from "react";
 import { Check, Star, X } from "lucide-react";
-import { cancelSession, completeSession, confirmSession, endMentorRequest, rateSession, requestMentor, respondMentor, saveMentorProfile, scheduleSession, stopMentoring } from "../../app/dashboard/community-actions";
+import { cancelSession, completeSession, confirmSession, endMentorRequest, rateSession, requestMentor, respondMentor, scheduleSession } from "../../app/dashboard/community-actions";
 import { useAct } from "./Common";
-
-export function MentorProfileForm({ mine }) {
-  const { msg, pending, act } = useAct();
-  const [open, setOpen] = useState(false);
-  const [v, setV] = useState({ domains: (mine?.domains || []).join(", "), bio: mine?.bio || "", availability: mine?.availability || "", active: mine?.active ?? true });
-  const set = (k, x) => setV((p) => ({ ...p, [k]: x }));
-  if (!open) return <button className={mine ? "btn-s" : "btn"} onClick={() => setOpen(true)}>{mine ? "Edit my mentor profile" : "Become a mentor"}</button>;
-  return (
-    <form className="form" style={{ padding: 16, background: "var(--soft)", border: "1.5px solid var(--ink)", borderRadius: 14, maxWidth: "none", marginBottom: 16 }}
-      onSubmit={(e) => { e.preventDefault(); act(() => saveMentorProfile(v), () => setOpen(false)); }}>
-      <div className="field"><label htmlFor="md">Domains you can help with <small>(comma separated)</small></label><input id="md" type="text" required value={v.domains} onChange={(e) => set("domains", e.target.value)} placeholder="web development, dsa, placements" /></div>
-      <div className="field"><label htmlFor="mb">About you</label><textarea id="mb" maxLength={600} value={v.bio} onChange={(e) => set("bio", e.target.value)} style={{ minHeight: 80 }} placeholder="Your experience and how you like to mentor" /></div>
-      <div className="field"><label htmlFor="ma">Availability</label><input id="ma" type="text" maxLength={200} value={v.availability} onChange={(e) => set("availability", e.target.value)} placeholder="Weekends, evenings after 6 pm" /></div>
-      <label className="checks"><span style={{ display: "inline-flex", gap: 6 }}><input type="checkbox" checked={v.active} onChange={(e) => set("active", e.target.checked)} /> Accepting new requests</span></label>
-      {msg && <p className="form-msg err" role="alert">{msg}</p>}
-      <div className="notice-actions">
-        <button className="btn" disabled={pending}>Save</button><button type="button" className="btn-s" onClick={() => setOpen(false)}>Cancel</button>
-        {mine && <button type="button" className="btn-s ghost" disabled={pending} onClick={() => { if (confirm("Stop mentoring and remove your profile? Your open mentorships will end.")) act(() => stopMentoring(), () => setOpen(false)); }}>Remove profile</button>}
-      </div>
-    </form>
-  );
-}
-
-// For someone who has a mentor profile but may no longer mentor (graduated or suspended).
-export function RemoveMentorProfile() {
-  const { msg, pending, act } = useAct();
-  return (
-    <p className="audience">Your mentor profile is hidden.{" "}
-      <button className="btn-s ghost" disabled={pending} onClick={() => { if (confirm("Remove your mentor profile?")) act(() => stopMentoring()); }}>Remove profile</button>
-      {msg && <span className="inline-msg" role="alert">{msg}</span>}
-    </p>
-  );
-}
+import { DirectChat } from "./MessagesUI";
 
 export function AskMentor({ mentorId }) {
   const { msg, pending, act } = useAct();
@@ -87,7 +55,7 @@ function Session({ s, r, asMentor, now, ready }) {
 }
 
 // One mentoring request with everything that can happen to it.
-export function RequestCard({ r, sessions, asMentor, person, now, ready }) {
+export function RequestCard({ r, sessions, asMentor, person, now, ready, meId, chat }) {
   const { msg, pending, act } = useAct();
   const [at, setAt] = useState(""); const [note, setNote] = useState("");
   const booked = sessions.some((s) => (s.status === "proposed" || s.status === "scheduled") && Date.parse(s.scheduled_at) > Date.parse(now));
@@ -100,6 +68,7 @@ export function RequestCard({ r, sessions, asMentor, person, now, ready }) {
       {r.message && <p>“{r.message}”</p>}
       {r.closed_reason && <p className="inline-msg">{r.closed_reason}</p>}
       {sessions.map((s) => <Session key={s.id} s={s} r={r} asMentor={asMentor} now={now} ready={ready} />)}
+      {chat && <details className="notice-chat" style={{ marginTop: 8 }}><summary>Chat history with {person?.full_name || "them"}</summary><DirectChat threadId={chat.threadId} me={meId} otherName={person?.full_name || "Student"} initial={chat.msgs} /></details>}
       <div className="notice-actions">
         {ready && asMentor && r.status === "pending" && <>
           <button className="btn-s clay" disabled={pending} onClick={() => act(() => respondMentor(r.id, true))}><Check size={16} /> Accept</button>

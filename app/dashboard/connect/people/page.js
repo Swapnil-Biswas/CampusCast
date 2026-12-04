@@ -67,6 +67,7 @@ export default async function People({ searchParams }) {
                 {tags.length > 0 && <div className="checks">{tags.slice(0, 5).map((s) => <Link key={s} className="chip" href={qs({ skill: s, page: 1 })}>{s}</Link>)}</div>}
                 <div className="notice-actions">
                   <Link className="btn-s" href={`/dashboard/connect/people/${r.id}`}>View profile</Link>
+                  {!r.is_me &&<Link className="btn-s" href={`/dashboard/messages?with=${r.id}`}>Message</Link>}
                   {li && <a className="btn-s" href={li} target="_blank" rel="noopener noreferrer nofollow">LinkedIn</a>}
                 </div>
               </article>
