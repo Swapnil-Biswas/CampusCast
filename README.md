@@ -327,3 +327,17 @@ Two pages under **Dashboard > Research** and **Dashboard > Internships**, both r
 **Not included yet:** reading a poster or PDF with AI to fill these forms. The forms are typed by hand.
 
 **Tests:** `npm run test:opportunities` (shared checks: links, dates, required fields, saving and publishing), `npm run test:research`, `npm run test:internships`, and the database checks in `supabase/tests/stage16.mjs` (`npm run test:research-db`, on an in-memory Postgres via PGlite, no database password needed).
+
+## Lost and found (photo and a short note, no AI, no notifications)
+
+Under **Dashboard > Community > Lost & found**, any verified student can post an item they lost or found on campus. Each post has a photo (one image, JPG, PNG or WebP, up to 3 MB), a name for the item (2 to 60 characters), and a short note on where and when (5 to 500 characters). Pick **Lost** or **Found** when posting. The board has tabs for All, Lost, Found and My posts. The newest open posts also show on the dashboard home page under **Recent lost and found**.
+
+- Posts stay open until the poster marks them **returned** (they can open them again). The poster can also delete a post, which deletes its photo.
+- Photos are kept in a private bucket (`found-photos`). Only verified students who may see the post can open its photo, and the link lasts five minutes.
+- Limits: 5 new posts per student in 24 hours, and 10 open posts at a time. A student cannot post for someone else, and cannot change the text or photo of a post after it is posted.
+- Students who were blocked by the poster do not see the post. Anyone can report a post; reports go to the **Moderation** page, where an admin can remove it.
+- No notifications or emails are sent for these posts.
+
+**Setup:** run `supabase/dashboard-24-found-and-lost.sql` in the Supabase SQL Editor (after setup.sql, dashboard-1 to dashboard-4 and dashboard-15; safe to re-run). It creates the table, the photo bucket and its rules, and updates the report and moderation functions so that Lost & found reports can be handled.
+
+**Tests:** `npm run test:found` (the form rules: names, details, photo type and size, photo folder, tabs), and `npm run test:found-db` (the database rules on an in-memory Postgres via PGlite, no database password needed: who sees what, returned and removed posts, the post limits, photo access, and moderation).

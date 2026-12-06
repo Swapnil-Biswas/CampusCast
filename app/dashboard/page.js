@@ -3,15 +3,18 @@ import { requireVerified } from "../../lib/dash/ctx";
 import { loadFeed, readFilters } from "../../lib/dash/feed";
 import FeedFilters from "../../components/dashboard/FeedFilters";
 import NoticeCard from "../../components/dashboard/NoticeCard";
+import { RecentFound } from "../../components/dashboard/FoundUI";
+import { recentFound } from "../../lib/found/recent";
 
 export const metadata = { title: "Home feed" };
 
 export default async function Home({ searchParams }) {
   const f = readFilters(await searchParams);
   const { supabase, user, profile } = await requireVerified();
-  const [{ list, count, total, error }, { data: clubs }] = await Promise.all([
+  const [{ list, count, total, error }, { data: clubs }, recent] = await Promise.all([
     loadFeed(supabase, user, f),
     supabase.from("clubs").select("id,name").order("name"),
+    recentFound(supabase),
   ]);
 
   const mustAck = list.filter((n) => n.urgency === 0 && !n.acked_at);
@@ -29,6 +32,8 @@ export default async function Home({ searchParams }) {
           <p>{shown} notice{shown === 1 ? "" : "s"} for you · {unreadCount} unread{total != null && total !== count ? ` · ${total} on campus in total` : ""}</p>
         </div>
       </div>
+
+      <RecentFound items={recent} />
 
       <Suspense fallback={null}><FeedFilters clubs={clubs || []} /></Suspense>
 
