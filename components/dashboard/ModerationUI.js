@@ -5,7 +5,7 @@ import { resolveReport, reviewNote, suspendMentor } from "../../app/dashboard/co
 import { EXAM_LABEL } from "../../lib/papers/constants";
 import { useAct } from "./Common";
 
-const KIND = { connect_post: "Connect post", note: "Note", listing: "Listing", message: "Chat message", user: "Student" };
+const KIND = { connect_post: "Connect post", note: "Note", listing: "Listing", message: "Chat message", user: "Student", found_item: "Lost & found" };
 
 export function ReportRow({ r, isMentor }) {
   const { msg, pending, act } = useAct();
