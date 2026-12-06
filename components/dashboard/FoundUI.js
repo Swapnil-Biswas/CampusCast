@@ -41,10 +41,9 @@ export function RecentFound({ items }) {
   );
 }
 
-// Post form: pick Lost or Found, add one photo, a name, and a short note on where and when.
-export function FoundForm({ userId }) {
+// Post form for one kind ("lost" or "found", set by the page the student came from): one photo, a name, and where and when.
+export function FoundForm({ userId, kind }) {
   const router = useRouter();
-  const [kind, setKind] = useState("lost");
   const [name, setName] = useState("");
   const [details, setDetails] = useState("");
   const [file, setFile] = useState(null);
@@ -77,16 +76,7 @@ export function FoundForm({ userId }) {
 
   return (
     <form className="form" style={{ maxWidth: 560 }} onSubmit={submit}>
-      <div className="field">
-        <span className="lab">Did you lose it or find it?</span>
-        <div className="filters" role="group" aria-label="Lost or found">
-          {Object.entries(FOUND_KINDS).map(([k, label]) => (
-            <button key={k} type="button" className={"chip" + (kind === k ? " on" : "")} aria-pressed={kind === k} onClick={() => setKind(k)} style={{ cursor: "pointer", font: "inherit" }}>
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
+      <p><b>{kind === "lost" ? "You lost this item." : "You found this item."}</b></p>
       <div className="field">
         <label htmlFor="fi-photo">Photo <small>(required, JPG, PNG or WebP, up to 3 MB)</small></label>
         <input id="fi-photo" type="file" accept="image/jpeg,image/png,image/webp" required onChange={pick} disabled={busy} />

@@ -30,7 +30,10 @@ export default async function FoundBoard({ searchParams }) {
           <h1>Lost &amp; found</h1>
           <p>Lost something on campus, or found something? Post a photo with where and when.</p>
         </div>
-        <Link className="btn" href="/dashboard/found/new">Post an item</Link>
+        <div className="filters">
+          <Link className="btn" href="/dashboard/found/new?kind=lost">I lost something</Link>
+          <Link className="btn" href="/dashboard/found/new?kind=found">I found something</Link>
+        </div>
       </div>
       <Tabs tabs={FOUND_TABS} current={tab} base="/dashboard/found" />
       {error && <p className="form-msg err" role="alert">Could not load posts: {error.message}</p>}
