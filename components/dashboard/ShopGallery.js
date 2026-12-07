@@ -9,7 +9,7 @@ export default function ShopGallery({ images, alt }) {
     <div className="shop-gallery">
       <div className="shop-main">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {images[at] ? <img src={images[at]} alt={alt} /> : <ImageOff size={44} aria-hidden="true" />}
+        {images[at] ? <img src={images[at]} alt={alt} /> : <span className="shop-none"><ImageOff size={40} aria-hidden="true" />No photo added</span>}
       </div>
       {images.length > 1 && (
         <div className="shop-thumbs">

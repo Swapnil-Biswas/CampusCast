@@ -62,7 +62,7 @@ export default async function Xchange({ searchParams }) {
       <Tabs tabs={tabs.map(([v, l]) => [v, v === "chats" && pendingIn ? `${l} (${pendingIn} new)` : l])} current={tab} base="/dashboard/xchange" />
 
       {tab === "browse" && (
-        <>
+        <div className="shop-toolbar">
           <form className="shop-search" method="get" role="search">
             <input type="search" name="q" defaultValue={f.q} placeholder="Search for books, cycles, lamps…" aria-label="Search listings" />
             <input type="number" name="max" min={0} defaultValue={f.max} placeholder="Max ₹" aria-label="Highest price" />
@@ -74,7 +74,7 @@ export default async function Xchange({ searchParams }) {
             {[["", "All"], ...Object.entries(CATEGORIES)].map(([k, l]) => <Link key={k} className={"chip" + (f.category === k ? " on" : "")} href={link(k)}>{l}</Link>)}
             {(f.q || f.category || f.max || f.sort) && <Link className="link-btn" href="/dashboard/xchange">Clear</Link>}
           </div>
-        </>
+        </div>
       )}
       {error && <p className="form-msg err">{error.message}</p>}
 

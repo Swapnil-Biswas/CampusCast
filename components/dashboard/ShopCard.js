@@ -7,7 +7,7 @@ export default function ShopCard({ href, image, alt, badge, tone, lead, title, m
     <Link className={"shop-card" + (dim ? " dim" : "")} href={href}>
       <span className="shop-pic">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {image ? <img src={image} alt={alt || ""} loading="lazy" /> : <ImageOff size={30} aria-hidden="true" />}
+        {image ? <img src={image} alt={alt || ""} loading="lazy" /> : <span className="shop-none"><ImageOff size={28} aria-hidden="true" />No photo</span>}
         {badge && <em className="shop-badge" style={{ "--c": tone }}>{badge}</em>}
       </span>
       <span className="shop-info">
