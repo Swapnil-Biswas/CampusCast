@@ -1,5 +1,5 @@
 import { requireAdmin } from "../../../../lib/dash/ctx";
-import { ClubCard, NewClub } from "../../../../components/dashboard/ClubAdmin";
+import ClubAdmin from "../../../../components/dashboard/ClubAdmin";
 
 export const metadata = { title: "Clubs" };
 
@@ -15,14 +15,11 @@ export default async function Clubs() {
   const counts = await Promise.all((clubs || []).map((c) => supabase.rpc("club_follower_count", { p_club: c.id }).then((r) => r.data ?? 0)));
   return (
     <>
-      <div className="page-head"><div><h1>Clubs</h1><p>Club leads can publish to their own club's followers. They can never send Now or Today.</p></div></div>
-      <NewClub />
-      <div className="feed">
-        {(clubs || []).map((c, i) => (
-          <ClubCard key={c.id} club={{ ...c, followers: counts[i] }} isSuper={isSuper}
-            leads={(leads || []).filter((l) => l.club_id === c.id).map((l) => ({ user_id: l.user_id, name: nameOf.get(l.user_id) || "Unknown" }))} />
-        ))}
-      </div>
+      <div className="page-head"><div><h1>Clubs</h1><p>Open a club to manage its leads. Leads publish to their followers, never as Now or Today.</p></div></div>
+      <ClubAdmin isSuper={isSuper} clubs={(clubs || []).map((c, i) => ({
+        ...c, followers: counts[i],
+        leads: (leads || []).filter((l) => l.club_id === c.id).map((l) => ({ user_id: l.user_id, name: nameOf.get(l.user_id) || "Unknown" })),
+      }))} />
     </>
   );
 }

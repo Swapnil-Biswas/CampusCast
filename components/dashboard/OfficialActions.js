@@ -3,7 +3,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Heart, Users } from "lucide-react";
-import { cancelWorkshop, registerWorkshop, setClubFollow, setHackathonInterest, setRsvp } from "../../app/dashboard/official-actions";
+import { cancelWorkshop, registerWorkshop, setHackathonInterest, setRsvp } from "../../app/dashboard/official-actions";
 
 function useRun() {
   const router = useRouter();
@@ -46,14 +46,5 @@ export function RsvpButtons({ id, mine, counts }) {
       <button className="btn-s" aria-pressed={mine === "going"} disabled={pending} onClick={() => pick("going")} style={mine === "going" ? { background: "var(--clay)", color: "#fff" } : null}>Going · {counts.going}</button>
       {msg && <span className="inline-msg" role="alert">{msg}</span>}
     </span>
-  );
-}
-
-export function FollowChip({ club, on }) {
-  const { msg, pending, run } = useRun();
-  return (
-    <button className={"chip" + (on ? " on" : "")} aria-pressed={on} disabled={pending} title={msg || undefined} onClick={() => run(() => setClubFollow(club.id, !on))}>
-      <i style={{ width: 10, height: 10, borderRadius: "50%", background: club.color, display: "inline-block" }} /> {club.name} {on ? "· Following" : "+ Follow"}
-    </button>
   );
 }
