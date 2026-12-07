@@ -671,6 +671,40 @@ button.chip:hover:not(:disabled), label.chip:hover, a.chip:hover, .checks label:
 .oppr-select select { font: inherit; font-size: 14.5px; color: inherit; height: 46px; padding: 0 14px; background: var(--card); border: 1.5px solid var(--ink); border-radius: 999px; box-shadow: 0 2px 0 var(--ink); cursor: pointer; }
 .oppr-select select:focus-visible { outline: 2.5px solid var(--clay); outline-offset: 2px; }
 .oppr-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: auto; flex-wrap: wrap; }
+/* Hackathons found online, waiting for review */
+.found-hk .opp-tick-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 520px; overflow-y: auto; }
+.found-hk .opp-tick-list li { background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.found-hk .opp-tick-list li:has(input:checked) { border-color: var(--clay); background: #fff4ec; }
+.found-hk .opp-check { font-size: 14.5px; cursor: pointer; }
+.found-hk .opp-check a { font-weight: 700; color: inherit; }
+.found-hk .fh-meta { display: block; margin-top: 2px; font-family: inherit; font-size: 13px; color: var(--muted-fg); }
+.found-hk .fh-meta a { color: var(--clay); font-weight: 400; }
+.found-hk .fh-state { display: inline-block; margin-top: 5px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #eef1f5; color: #4a5568; }
+.found-hk .fh-state.filled { background: #e3f3e6; color: #2f6b40; }
+.found-hk .fh-state.failed { background: #fde8e2; color: #a23b1d; }
+.found-hk .fh-state.listing { background: #fbf1d9; color: #7a5a12; }
+.found-hk .fh-run { padding: 9px 12px; border-radius: 10px; background: var(--card); border: 1.5px dashed var(--line); font-size: 13.5px; }
+.found-hk .fh-run svg { vertical-align: -2px; }
+.found-hk .fh-hidden { margin: 0; padding: 8px 12px; border-radius: 10px; background: #eef1f5; color: #4a5568; font-size: 13px; }
+.found-hk .fh-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.found-hk .fh-filters input[type="search"] { flex: 1 1 240px; min-width: 0; height: 40px; padding: 0 14px; font: inherit; font-size: 14px; color: inherit; background: var(--card); border: 1.5px solid var(--ink); border-radius: 999px; }
+.found-hk .fh-filters select { height: 40px; padding: 0 10px; font: inherit; font-size: 13.5px; color: inherit; background: var(--card); border: 1.5px solid var(--line); border-radius: 999px; }
+.found-hk .fh-chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--card); font-size: 13px; cursor: pointer; }
+.found-hk .fh-chip:has(input:checked) { border-color: var(--clay); background: #fff0e6; }
+.found-hk .fh-count { justify-content: flex-start; font-size: 13.5px; color: var(--muted-fg); }
+.found-hk .fh-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.found-hk .fh-badges .fh-state { margin-top: 0; }
+.found-hk .fh-trust { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 700; border: 0; cursor: pointer; }
+.found-hk .fh-trust.trusted { background: #e3f3e6; color: #2f6b40; }
+.found-hk .fh-trust.check { background: #fde8e2; color: #a23b1d; }
+.found-hk .fh-checks { list-style: none; margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--soft); display: grid; gap: 4px; font-size: 13px; }
+.found-hk .fh-checks li { display: flex; gap: 6px; align-items: flex-start; }
+.found-hk .fh-checks li svg { flex: none; margin-top: 2px; }
+.found-hk .fh-checks .ok svg { color: #2f7a4a; }
+.found-hk .fh-checks .bad { color: #a23b1d; }
+.found-hk .fh-checks .unknown svg { color: #b08a2e; }
+.hk-src { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: #f6f0fa; border: 1px solid #e3d4ee; font-size: 13.5px; }
+.hk-src a { color: var(--clay); font-weight: 700; }
 .opp-card { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: start; }
 .opp-card:not(:has(.hk-thumb)) { grid-template-columns: minmax(0, 1fr); }
 .opp-card .hk-body { min-width: 0; }
