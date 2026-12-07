@@ -636,6 +636,36 @@ button.chip:hover:not(:disabled), label.chip:hover, a.chip:hover, .checks label:
 .opp-read-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
 .opp-read-row input[type="url"] { flex: 1 1 260px; font: inherit; color: inherit; background: var(--card); border: 1.5px solid var(--ink); border-radius: 10px; padding: 8px 10px; }
 .opp-ai-note { max-width: 760px; }
+/* Read a poster, PDF or link */
+.oppr { max-width: 820px; margin: 8px 0 32px; gap: 16px; padding: 20px; border: 1.5px solid var(--ink); box-shadow: 0 4px 0 var(--ink); background: linear-gradient(180deg, #fff6e3 0%, var(--card) 60%); }
+.oppr-head { display: flex; gap: 14px; align-items: flex-start; }
+.oppr-head p { color: var(--muted-fg); font-size: 14.5px; margin-top: 4px; line-height: 1.45; }
+.oppr-badge { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--mustard); border: 1.5px solid var(--ink); box-shadow: 0 2px 0 var(--ink); }
+.oppr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 760px) { .oppr-grid { grid-template-columns: minmax(0, 1fr); } }
+.oppr-card { display: flex; flex-direction: column; gap: 10px; padding: 14px; background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; min-width: 0; }
+.oppr-step { font-family: var(--font-m); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-fg); }
+.oppr-drop { position: relative; display: grid; place-items: center; min-height: 120px; padding: 14px; text-align: center; border: 2px dashed rgba(27, 26, 23, .3); border-radius: 12px; background: var(--soft); cursor: pointer; transition: border-color .15s, background .15s; }
+.oppr-drop:hover, .oppr-drop.over { border-color: var(--clay); background: #fff0e6; }
+.oppr-drop:focus-within { outline: 2.5px solid var(--clay); outline-offset: 2px; }
+.oppr-drop.has { border-style: solid; border-color: var(--ink); background: var(--card); }
+.oppr-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.oppr-drop input:disabled { cursor: not-allowed; }
+.oppr-empty { display: grid; justify-items: center; gap: 4px; font-size: 14px; }
+.oppr-empty svg { color: var(--clay); }
+.oppr-empty small, .oppr-name small, .oppr-hint { color: var(--muted-fg); font-size: 12.5px; }
+.oppr-file { display: flex; gap: 10px; align-items: center; max-width: 100%; text-align: left; }
+.oppr-file svg { flex: none; color: var(--clay); }
+.oppr-name { display: grid; min-width: 0; }
+.oppr-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.oppr-search { display: flex; align-items: center; gap: 8px; padding: 0 10px 0 12px; height: 46px; background: var(--card); border: 1.5px solid var(--ink); border-radius: 999px; box-shadow: 0 2px 0 var(--ink); }
+.oppr-search:focus-within { outline: 2.5px solid var(--clay); outline-offset: 2px; }
+.oppr-search svg { flex: none; color: var(--muted-fg); }
+.oppr-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14.5px; color: inherit; padding: 0; }
+.oppr .oppr-search input:focus, .oppr .oppr-search input:focus-visible { outline: 0; box-shadow: none; border: 0; }
+.oppr-clear { display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--soft); cursor: pointer; color: inherit; }
+.oppr-clear:hover { background: var(--sand); }
+.oppr-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: auto; flex-wrap: wrap; }
 .opp-card { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: start; }
 .opp-card:not(:has(.hk-thumb)) { grid-template-columns: minmax(0, 1fr); }
 .opp-card .hk-body { min-width: 0; }
