@@ -28,6 +28,9 @@ export default async function Notes({ searchParams }) {
   const sem = SEMESTERS.includes(Number(one(sp.sem))) ? Number(one(sp.sem)) : 0;
   const exam = tab === "papers" && EXAM_LABEL[one(sp.exam)] ? one(sp.exam) : "";
   const course = one(sp.course).slice(0, 80);
+  // Year 1 is semesters 1 and 2, year 2 is 3 and 4, and so on.
+  const yr = [1, 2, 3, 4].includes(Number(one(sp.year))) ? Number(one(sp.year)) : 0;
+  const YEARS = ["1st", "2nd", "3rd", "4th"];
 
   let q = supabase.from("notes").select("*").order("created_at", { ascending: false }).limit(1000);
   if (tab === "mine") q = q.eq("uploader_id", user.id);
@@ -43,7 +46,7 @@ export default async function Notes({ searchParams }) {
   const voted = new Set((myVotes || []).map((m) => m.note_id));
 
   const all = data || [];
-  const inChoice = tab === "mine" ? all : all.filter((n) => (!sem || n.semester === sem) && (!exam || n.exam_type === exam));
+  const inChoice = tab === "mine" ? all : all.filter((n) => (!yr || Math.ceil(n.semester / 2) === yr) && (!sem || n.semester === sem) && (!exam || n.exam_type === exam));
   // Only courses that have something to show under the current choice are offered, so there are no dead ends.
   const courses = new Map();
   for (const n of inChoice) {
@@ -66,17 +69,17 @@ export default async function Notes({ searchParams }) {
 
   // A link that keeps the other choices. Changing semester or exam also clears the course, which may not exist there.
   const href = (changes) => {
-    const next = { tab: tab === "papers" ? "" : tab, dept: asked ? dept : "", sem: sem || "", exam, course, ...changes };
+    const next = { tab: tab === "papers" ? "" : tab, dept: asked ? dept : "", year: yr || "", sem: sem || "", exam, course, ...changes };
     const params = new URLSearchParams(Object.entries(next).filter(([, v]) => v).map(([k, v]) => [k, String(v)]));
     return `/dashboard/notes${params.size ? `?${params}` : ""}`;
   };
   const uploadHref = `/dashboard/notes/upload?${new URLSearchParams(Object.entries({ kind: tab === "notes" ? "notes" : "paper", dept: dept === "all" ? "" : dept, sem: sem || "", exam, course }).filter(([, v]) => v).map(([k, v]) => [k, String(v)]))}`;
-  const filtered = sem || exam || course;
+  const filtered = yr || sem || exam || course;
 
   return (
     <>
       <div className="page-head">
-        <div><h1>Notes &amp; previous papers</h1><p>Old question papers and notes shared by seniors. Pick your semester, exam and course.</p></div>
+        <div><h1>Notes &amp; previous papers</h1><p>Old question papers and notes shared by seniors. Pick your year, semester, exam and course.</p></div>
         <Link className="btn" href={uploadHref}><Upload size={16} /> Upload {tab === "notes" ? "notes" : "a paper"}</Link>
       </div>
       <Tabs tabs={TABS} current={tab} base="/dashboard/notes" />
@@ -88,10 +91,17 @@ export default async function Notes({ searchParams }) {
             <FilterSelect label="Department" value={dept} options={[...names.map((n) => ({ value: n, label: n, href: href({ dept: n, course: "" }) })), { value: "all", label: "Every department", href: href({ dept: "all", course: "" }) }]} />
           </div>
           <div className="pp-row">
+            <span className="pp-lab">Year</span>
+            <div className="pp-chips">
+              <Link className={"chip" + (!yr ? " on" : "")} href={href({ year: "", sem: "", course: "" })}>All</Link>
+              {[1, 2, 3, 4].map((y) => <Link key={y} className={"chip" + (yr === y ? " on" : "")} href={href({ year: y, sem: "", course: "" })}>{YEARS[y - 1]} year</Link>)}
+            </div>
+          </div>
+          <div className="pp-row">
             <span className="pp-lab">Semester</span>
             <div className="pp-chips">
               <Link className={"chip" + (!sem ? " on" : "")} href={href({ sem: "", course: "" })}>All</Link>
-              {SEMESTERS.map((s) => <Link key={s} className={"chip pp-num" + (sem === s ? " on" : "")} href={href({ sem: s, course: "" })} aria-label={`Semester ${s}`}>{s}</Link>)}
+              {SEMESTERS.filter((s) => !yr || Math.ceil(s / 2) === yr).map((s) => <Link key={s} className={"chip pp-num" + (sem === s ? " on" : "")} href={href({ sem: s, course: "" })} aria-label={`Semester ${s}`}>{s}</Link>)}
             </div>
           </div>
           {tab === "papers" && (
@@ -126,7 +136,7 @@ export default async function Notes({ searchParams }) {
               <div className="notice-top">
                 {n.course_code && <b className="pp-code">{n.course_code}</b>}
                 {n.exam_type && <span className="pill soft" style={{ "--c": EXAM_COLOR[n.exam_type] }}>{EXAM_LABEL[n.exam_type]}</span>}
-                <span className="pill soft" style={{ "--c": "#d9c8a8" }}>Sem {n.semester}</span>
+                <span className="pill soft" style={{ "--c": "#d9c8a8" }}>{YEARS[Math.ceil(n.semester / 2) - 1]} year · Sem {n.semester}</span>
                 <span className="pill soft" style={{ "--c": "#d9c8a8" }}>{n.branch ? shortBranch(n.branch) : "All departments"}</span>
                 {tab === "mine" && <span className="pill soft" style={{ "--c": STATUS[n.status][1] }}>{STATUS[n.status][0]}</span>}
                 <span className="when">{n.pages ? `${n.pages} page${n.pages === 1 ? "" : "s"} · ` : ""}added {timeAgo(n.created_at)}</span>
