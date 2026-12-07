@@ -32,17 +32,19 @@ export default async function FoundBoard({ searchParams }) {
           <h1>Lost &amp; found</h1>
           <p>Lost something on campus, or found something? Post a photo with where and when.</p>
         </div>
-        <div className="filters">
+        <div className="shop-actions">
           <Link className="btn" href="/dashboard/found/new?kind=lost">I lost something</Link>
-          <Link className="btn" href="/dashboard/found/new?kind=found">I found something</Link>
+          <Link className="btn btn-ghost" href="/dashboard/found/new?kind=found">I found something</Link>
         </div>
       </div>
+      <div className="shop-toolbar">
       <form className="shop-search" method="get" role="search">
         <input type="search" name="q" defaultValue={search} placeholder="Search for a bottle, ID card, calculator…" aria-label="Search lost and found" />
         {tab !== "all" && <input type="hidden" name="tab" value={tab} />}
         <button className="btn">Search</button>
       </form>
       <Tabs tabs={FOUND_TABS} current={tab} base="/dashboard/found" />
+      </div>
       {error && <p className="form-msg err" role="alert">Could not load posts: {error.message}</p>}
       {!items.length ? (
         <div className="empty">

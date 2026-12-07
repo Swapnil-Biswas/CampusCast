@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Check, Trash2 } from "lucide-react";
+import { Camera, Check, Trash2 } from "lucide-react";
 import { browserClient } from "../../lib/supabase/client";
 import { createFoundItem, deleteFoundItem, setFoundStatus } from "../../app/dashboard/found/actions";
 import { timeAgo } from "../../lib/dash/meta";
@@ -41,6 +41,7 @@ export function FoundForm({ userId, kind }) {
   const [name, setName] = useState("");
   const [details, setDetails] = useState("");
   const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
 
@@ -52,6 +53,7 @@ export function FoundForm({ userId, kind }) {
       if (c.error) { setMsg(c.error); setFile(null); e.target.value = ""; return; }
     }
     setFile(f);
+    setPreview(f ? URL.createObjectURL(f) : "");
   };
 
   async function submit(e) {
@@ -69,13 +71,15 @@ export function FoundForm({ userId, kind }) {
   }
 
   return (
-    <form className="form" style={{ maxWidth: 560 }} onSubmit={submit}>
+    <form className="form shop-formcard" onSubmit={submit}>
       <p><b>{kind === "lost" ? "You lost this item." : "You found this item."}</b></p>
-      <div className="field">
-        <label htmlFor="fi-photo">Photo <small>(required, JPG, PNG or WebP, up to 3 MB)</small></label>
-        <input id="fi-photo" type="file" accept="image/jpeg,image/png,image/webp" required onChange={pick} disabled={busy} />
-        {file && <small>{file.name}</small>}
-      </div>
+      <label className="shop-drop">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {preview && file ? <img src={preview} alt="Chosen photo" /> : <Camera size={28} aria-hidden="true" />}
+        <b>{file ? "Change photo" : "Add a photo"}</b>
+        <small>Required · JPG, PNG or WebP · up to 3 MB</small>
+        <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={pick} disabled={busy} aria-label="Photo of the item" />
+      </label>
       <div className="field">
         <label htmlFor="fi-name">What is it? <small>(2 to 60 characters)</small></label>
         <input id="fi-name" type="text" required minLength={2} maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="Blue water bottle" />

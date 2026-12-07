@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Check, Plus, Send, X } from "lucide-react";
+import { Camera, Check, Plus, Send, X } from "lucide-react";
 import { browserClient } from "../../lib/supabase/client";
 import { createListing, respondListing, sendMessage, setListingStatus } from "../../app/dashboard/community-actions";
 import { ReportBlock, useAct } from "./Common";
@@ -13,6 +13,7 @@ export function ListingForm({ userId }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [images, setImages] = useState([]);
+  const [shown, setShown] = useState({});   // path -> a local preview of the photo
   const [v, setV] = useState({ title: "", price: "", category: "books", condition: "good", description: "" });
   const set = (k, x) => setV((p) => ({ ...p, [k]: x }));
 
@@ -25,7 +26,7 @@ export function ListingForm({ userId }) {
       if (f.size > 5 * 1048576) { setMsg(`${f.name} is over 5 MB.`); continue; }
       const path = `${userId}/${Date.now()}-${f.name.replace(/[^\w.-]+/g, "_")}`;
       const { error } = await browserClient().storage.from("listing-images").upload(path, f, { contentType: f.type });
-      if (error) setMsg(error.message); else out.push({ path, name: f.name });
+      if (error) setMsg(error.message); else { out.push({ path, name: f.name }); setShown((p) => ({ ...p, [path]: URL.createObjectURL(f) })); }
     }
     setImages((p) => [...p, ...out]); setBusy(false);
   };
@@ -33,19 +34,33 @@ export function ListingForm({ userId }) {
 
   if (!open) return <button className="btn" onClick={() => setOpen(true)}><Plus size={16} /> Sell something</button>;
   return (
-    <form className="form" style={{ padding: 16, background: "var(--soft)", border: "1.5px solid var(--ink)", borderRadius: 14, maxWidth: "none", marginBottom: 16 }}
-      onSubmit={(e) => { e.preventDefault(); act(() => createListing({ ...v, images }), () => { setOpen(false); setImages([]); setV({ title: "", price: "", category: "books", condition: "good", description: "" }); }); }}>
-      <div className="field"><label htmlFor="lt">What are you selling?</label><input id="lt" type="text" required minLength={3} maxLength={100} value={v.title} onChange={(e) => set("title", e.target.value)} placeholder="Data Structures by Cormen, 4th edition" /></div>
-      <div className="field"><label htmlFor="lp">Price (₹, 0 for free)</label><input id="lp" type="number" required min={0} max={1000000} value={v.price} onChange={(e) => set("price", e.target.value)} /></div>
-      <div className="field"><label htmlFor="lc">Category</label><select id="lc" value={v.category} onChange={(e) => set("category", e.target.value)}>{Object.entries(CATEGORIES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
-      <div className="field"><label htmlFor="ln">Condition</label><select id="ln" value={v.condition} onChange={(e) => set("condition", e.target.value)}>{Object.entries(CONDITIONS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
-      <div className="field"><label htmlFor="ld">Details</label><textarea id="ld" maxLength={1500} value={v.description} onChange={(e) => set("description", e.target.value)} style={{ minHeight: 70 }} /></div>
-      <div className="field"><label htmlFor="li">Photos <small>(up to 4, JPG/PNG/WebP, 5 MB each)</small></label><input id="li" type="file" accept="image/*" multiple onChange={pick} disabled={busy} />
-        {images.length > 0 && <ul className="files">{images.map((i) => <li key={i.path}><span className="file">{i.name} <button type="button" className="icon-btn" style={{ width: 24, height: 24 }} aria-label={`Remove ${i.name}`} onClick={() => drop(i)}><X size={14} /></button></span></li>)}</ul>}</div>
-      <small>Listings stay up for 30 days. Only verified students of your college can see them.</small>
-      {msg && <p className="form-msg err" role="alert">{msg}</p>}
-      <div className="notice-actions"><button className="btn" disabled={pending || busy}>List it</button><button type="button" className="btn-s" onClick={() => setOpen(false)}>Cancel</button></div>
-    </form>
+    <div className="shop-sheet" role="dialog" aria-modal="true" aria-label="Sell something" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+      <form className="form" onSubmit={(e) => { e.preventDefault(); act(() => createListing({ ...v, images }), () => { setOpen(false); setImages([]); setV({ title: "", price: "", category: "books", condition: "good", description: "" }); }); }}>
+        <div><h2>Sell something</h2><small>Listings stay up for 30 days. Only verified students of your college can see them.</small></div>
+        <label className="shop-drop">
+          <Camera size={26} aria-hidden="true" />
+          <b>{busy ? "Uploading…" : "Add photos"}</b>
+          <small>Up to 4 · JPG, PNG or WebP · 5 MB each. Items with photos sell faster.</small>
+          <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={pick} disabled={busy} aria-label="Add photos" />
+        </label>
+        {images.length > 0 && <div className="shop-previews">{images.map((i) => (
+          <figure key={i.path}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={shown[i.path]} alt={i.name} />
+            <button type="button" className="icon-btn" aria-label={`Remove ${i.name}`} onClick={() => drop(i)}><X size={14} /></button>
+          </figure>
+        ))}</div>}
+        <div className="field"><label htmlFor="lt">What are you selling?</label><input id="lt" type="text" required autoFocus minLength={3} maxLength={100} value={v.title} onChange={(e) => set("title", e.target.value)} placeholder="Data Structures by Cormen, 4th edition" /></div>
+        <div className="field"><label htmlFor="lp">Price (₹, 0 for free)</label><input id="lp" type="number" required min={0} max={1000000} value={v.price} onChange={(e) => set("price", e.target.value)} /></div>
+        <div className="shop-two">
+          <div className="field"><label htmlFor="lc">Category</label><select id="lc" value={v.category} onChange={(e) => set("category", e.target.value)}>{Object.entries(CATEGORIES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+          <div className="field"><label htmlFor="ln">Condition</label><select id="ln" value={v.condition} onChange={(e) => set("condition", e.target.value)}>{Object.entries(CONDITIONS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+        </div>
+        <div className="field"><label htmlFor="ld">Details</label><textarea id="ld" maxLength={1500} value={v.description} onChange={(e) => set("description", e.target.value)} style={{ minHeight: 80 }} placeholder="How old is it? Anything the buyer should know?" /></div>
+        {msg && <p className="form-msg err" role="alert">{msg}</p>}
+        <div className="notice-actions"><button className="btn" disabled={pending || busy}>List it</button><button type="button" className="btn-s" onClick={() => setOpen(false)}>Cancel</button></div>
+      </form>
+    </div>
   );
 }
 
