@@ -9,20 +9,31 @@ export const metadata = { title: "Calendar" };
 
 const dayKey = (d) => new Date(d).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" });
 const time = (d) => new Date(d).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+const dayNum = (d) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", timeZone: "Asia/Kolkata" });
+const monthShort = (d) => new Date(d).toLocaleDateString("en-IN", { month: "short", timeZone: "Asia/Kolkata" });
+const TYPES = [["", "All types"], ["exam", "Exams"], ["workshop", "Workshops"], ["hackathon", "Hackathons"], ["event", "Events"], ["mentor", "Mentoring"], ["notice", "Notices"]];
 
 export default async function Calendar({ searchParams }) {
   const sp = await searchParams;
   const mineOnly = sp.view === "mine";
+  const type = TYPES.some(([v]) => v === sp.type) ? sp.type : "";
   const { supabase, user } = await requireVerified();
   const { items, reminders } = await loadAgenda(supabase, user);
   const now = Date.now();
-  const upcoming = items.filter((i) => new Date(i.at).getTime() >= now - 36e5 && (!mineOnly || i.mine));
+  const today = dayKey(now);
+  const upcoming = items.filter((i) => new Date(i.at).getTime() >= now - 36e5 && (!mineOnly || i.mine) && (!type || i.kind === type));
   const groups = [];
   for (const i of upcoming) {
     const k = dayKey(i.at);
     (groups.at(-1)?.k === k ? groups.at(-1).list : groups[groups.push({ k, list: [] }) - 1].list).push(i);
   }
   const pendingRem = reminders.filter((r) => !r.sent_at && new Date(r.remind_at).getTime() > now);
+  // Links that keep the other choice (view or type).
+  const href = (changes) => {
+    const next = { view: mineOnly ? "mine" : "", type, ...changes };
+    const params = new URLSearchParams(Object.entries(next).filter(([, v]) => v).map(([k, v]) => [k, String(v)]));
+    return `/dashboard/calendar${params.size ? `?${params}` : ""}`;
+  };
 
   return (
     <>
@@ -31,26 +42,34 @@ export default async function Calendar({ searchParams }) {
         <a className="btn-s" href="/dashboard/calendar/ics"><Download size={16} /> Add to my phone calendar (.ics)</a>
       </div>
       <div className="filters">
-        <Link className={"chip" + (!mineOnly ? " on" : "")} href="/dashboard/calendar">Everything</Link>
-        <Link className={"chip" + (mineOnly ? " on" : "")} href="/dashboard/calendar?view=mine">Only what I signed up for</Link>
+        <Link className={"chip" + (!mineOnly ? " on" : "")} href={href({ view: "" })}>Everything</Link>
+        <Link className={"chip" + (mineOnly ? " on" : "")} href={href({ view: "mine" })}>Only what I signed up for</Link>
+      </div>
+      <div className="filters" aria-label="Type of item">
+        {TYPES.map(([v, label]) => (
+          <Link key={v || "all"} className={"chip" + (type === v ? " on" : "")} href={href({ type: v })} aria-current={type === v ? "true" : undefined}>{label}</Link>
+        ))}
       </div>
 
       {groups.length === 0 ? (
-        <div className="empty"><h2>Nothing coming up</h2><p>{mineOnly ? "Register for a workshop or mark yourself interested in an event and it will appear here." : "Dated items from your department and clubs will appear here."}</p></div>
+        <div className="empty"><h2>Nothing coming up</h2><p>{type || mineOnly ? "Nothing matches these choices. Try All types or Everything." : "Dated items from your department and clubs will appear here."}</p></div>
       ) : groups.map((g) => (
         <section key={g.k} aria-label={g.k} style={{ marginBottom: 18 }}>
-          <h2 style={{ fontSize: 16, margin: "0 0 8px" }}>{g.k}</h2>
+          <h2 className="cal-day">{g.k}{g.k === today && <span className="pill soft" style={{ "--c": "#4F46E5", marginLeft: 8 }}>Today</span>}</h2>
           <div className="feed">{g.list.map((i) => {
             const k = KIND[i.kind];
             return (
-              <article key={i.key} className="notice" style={{ "--u": k.color }}>
-                <div className="notice-top">
-                  <span className="pill soft" style={{ "--c": k.color }}>{k.label}</span>
-                  {i.tag && <span className="pill soft" style={{ "--c": "#7fb48a" }}>{i.tag}</span>}
-                  <span className="when">{time(i.at)} · {countdown(i.at)}</span>
+              <article key={i.key} className="notice cal-row" style={{ "--u": k.color }}>
+                <div className="cal-tile" style={{ "--c": k.color }} aria-hidden="true"><b>{dayNum(i.at)}</b><span>{monthShort(i.at)}</span></div>
+                <div>
+                  <div className="notice-top">
+                    <span className="pill soft" style={{ "--c": k.color }}>{k.label}</span>
+                    {i.tag && <span className="pill soft" style={{ "--c": "#7fb48a" }}>{i.tag}</span>}
+                    <span className="when">{time(i.at)} · {countdown(i.at)}</span>
+                  </div>
+                  <h3 className="notice-title"><Link href={i.href || k.href}>{i.title}</Link></h3>
+                  {i.place && <p className="audience">{i.place}</p>}
                 </div>
-                <h3 className="notice-title"><Link href={i.href || k.href}>{i.title}</Link></h3>
-                {i.place && <p className="audience">{i.place}</p>}
               </article>
             );
           })}</div>
