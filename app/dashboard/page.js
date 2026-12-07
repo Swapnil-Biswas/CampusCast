@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireVerified } from "../../lib/dash/ctx";
 import { loadFeed, readFilters } from "../../lib/dash/feed";
 import { timeAgo } from "../../lib/dash/meta";
-import { TAB_LABELS } from "../../lib/exams/student";
+import { TAB_LABELS, isOver, rowsForStudent, todayIST } from "../../lib/exams/student";
 import { HOME_CATEGORIES, MODULE_KEYS } from "../../lib/dash/homeCategories";
 import { loadModuleItems } from "../../lib/dash/homeItems";
 import FeedFilters from "../../components/dashboard/FeedFilters";
@@ -31,6 +31,22 @@ export default async function Home({ searchParams }) {
     moduleMode ? loadModuleItems(supabase, cat) : Promise.resolve({ items: [] }),
   ]);
   const { list, count, total, error } = feed;
+
+  // An exam notice is ended once every exam in it (for this student) has passed.
+  const examOver = new Map();
+  if (examMode && (exams.data || []).length) {
+    const ids = exams.data.map((n) => n.id);
+    const [{ data: entries }, { data: sem }] = await Promise.all([
+      supabase.from("exam_timetable_entries").select("notice_id, department, semester, exam_date").in("notice_id", ids),
+      supabase.rpc("exam_semester"),
+    ]);
+    const semester = typeof sem === "number" ? sem : null;
+    const today = todayIST();
+    for (const id of ids) {
+      const rows = rowsForStudent((entries || []).filter((e) => e.notice_id === id), { branch: profile.branch, semester });
+      examOver.set(id, rows.length > 0 && isOver(rows, today));
+    }
+  }
 
   const mustAck = list.filter((n) => n.urgency === 0 && !n.acked_at);
   const rest = list.filter((n) => !mustAck.includes(n));
@@ -64,10 +80,11 @@ export default async function Home({ searchParams }) {
           <div className="empty"><h2>No examination notices right now</h2><p>Timetables and exam notices for your department appear here once they are published.</p></div>
         ) : (
           <div className="feed">
-            {exams.data.map((n) => (
-              <Link key={n.id} className="notice" href={`/dashboard/exams?tab=${n.category}`} style={{ "--u": "#e8603c", textDecoration: "none", color: "inherit" }}>
+            {[...exams.data].sort((a, b) => Number(examOver.get(a.id)) - Number(examOver.get(b.id))).map((n) => (
+              <Link key={n.id} className="notice" href={`/dashboard/exams?tab=${n.category}`} style={{ "--u": "#e8603c", textDecoration: "none", color: "inherit", opacity: examOver.get(n.id) ? 0.7 : 1 }}>
                 <div className="notice-top">
                   <span className="pill soft" style={{ "--c": "#e8603c" }}>{TAB_LABELS[n.category] || "Examination"}</span>
+                  {examOver.get(n.id) && <span className="pill soft" style={{ "--c": "#9CA3AF" }}>Ended</span>}
                   {n.special_kind && <span className="pill soft" style={{ "--c": "#f3b63f" }}>{n.special_kind}</span>}
                   <span className="when">{timeAgo(n.published_at)}</span>
                 </div>
