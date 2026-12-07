@@ -24,6 +24,7 @@
     "test:chat-db": "node supabase/tests/runtest.mjs supabase/tests/stage18.mjs dashboard-15-mentorship.sql dashboard-18-chat.sql",
     "test:message-alerts-db": "node supabase/tests/runtest.mjs supabase/tests/stage22.mjs dashboard-15-mentorship.sql dashboard-18-chat.sql dashboard-22-message-alerts.sql dashboard-23-message-settings.sql",
     "test:found": "node --test \"tests/found/*.test.mjs\"",
+    "test:hackathon-finder-db": "node supabase/tests/runtest.mjs supabase/tests/stage32.mjs dashboard-5-alerts.sql dashboard-8-hackathons.sql dashboard-32-hackathon-finder.sql",
     "test:notices": "node --test \"tests/notices/*.test.mjs\"",
     "test:found-db": "node supabase/tests/runtest.mjs supabase/tests/stage24.mjs dashboard-15-mentorship.sql dashboard-24-found-and-lost.sql",
     "test:research-db":"node supabase/tests/runtest.mjs supabase/tests/stage16.mjs dashboard-16-research-internships.sql dashboard-17-opportunity-reading.sql"

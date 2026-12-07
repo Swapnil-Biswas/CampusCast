@@ -4,6 +4,7 @@ import { getPublisher } from "../../../lib/dash/ctx";
 import { fmtRange, formatRupees, hackathonPhase, ms, sortHackathons } from "../../../lib/hackathons/status";
 import { CAMPUS, formatKm } from "../../../lib/hackathons/geo";
 import { organiserLine } from "../../../lib/hackathons/organiser";
+import { registrationClock, SOURCE_NAMES, stillListed } from "../../../lib/hackathons/finder";
 import Countdown from "../../../components/dashboard/Countdown";
 import { InterestButton } from "../../../components/dashboard/OfficialActions";
 
@@ -26,7 +27,8 @@ export default async function Hackathons({ searchParams }) {
   ]);
   const cnt = new Map((counts || []).map((c) => [c.hackathon_id, c.interested]));
   const mineSet = new Set((mine || []).map((m) => m.hackathon_id));
-  const all = (data || []).map((h) => ({ ...h, phase: hackathonPhase(h, nowMs) }));
+  // A hackathon is hidden 24 hours after its registration closes (it stays in the database; admins still see it when managing).
+  const all = (data || []).filter((h) => stillListed(h, nowMs)).map((h) => ({ ...h, phase: hackathonPhase(h, nowMs), clock: registrationClock(h, nowMs) }));
   const themeList = [...new Set(all.map((h) => h.theme).filter(Boolean))].sort();
   // "Organised by": the clubs that have posted something, and everything from other colleges
   const clubList = [...new Map(all.filter((h) => h.club_id && h.club?.name).map((h) => [h.club_id, h.club.name])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
@@ -76,18 +78,20 @@ export default async function Hackathons({ searchParams }) {
           const canRegister = h.link && ["open", "closing"].includes(p.key);
           return (
             <article key={h.id} className={`notice hk-card${["ended", "cancelled"].includes(p.key) ? " over" : ""}`} style={{ "--u": PHASE_COLOR[p.key] }}>
-              {poster && <Link className="hk-thumb" href={`/dashboard/hackathons/${h.id}`} tabIndex={-1} aria-hidden="true"><img src={`/api/hackathons/file/${poster.id}`} alt="" loading="lazy" /></Link>}
+              {poster ? <Link className="hk-thumb" href={`/dashboard/hackathons/${h.id}`} tabIndex={-1} aria-hidden="true"><img src={`/api/hackathons/file/${poster.id}`} alt="" loading="lazy" /></Link>
+                : h.details?.finder?.image && <Link className="hk-thumb" href={`/dashboard/hackathons/${h.id}`} tabIndex={-1} aria-hidden="true"><img src={h.details.finder.image} alt="" loading="lazy" referrerPolicy="no-referrer" /></Link>}
               <div className="hk-body">
                 <div className="notice-top">
                   <span className="pill soft hk-phase" style={{ "--c": PHASE_COLOR[p.key] }}>{p.label}</span>
                   {h.theme && <span className="pill soft" style={{ "--c": "#8ec5d6" }}>{h.theme}</span>}
                   <span className="pill soft" style={{ "--c": "#d9c8a8" }}>{MODES[h.mode]}</span>
                   {organizer && <span className="pill soft" style={{ "--c": h.club?.color || "#d9c8a8" }}>{organizer}</span>}
+                  {h.source && <span className="pill soft" style={{ "--c": "#c58ad1" }}>Found on {SOURCE_NAMES[h.source]}</span>}
                 </div>
                 <h3 className="notice-title"><Link href={`/dashboard/hackathons/${h.id}`}>{h.title}</Link></h3>
                 {h.tagline && <p className="audience">{h.tagline}</p>}
 
-                {p.target && <Countdown target={p.target.at} label={p.target.label} tone={p.key} compact />}
+                {h.clock && <Countdown target={h.clock.at} label={h.clock.label} tone={h.clock.tone} compact />}
 
                 <ul className="hk-facts">
                   {(h.starts_at || h.ends_at) && <li><CalendarClock size={16} /> <span>{fmtRange(h.starts_at, h.ends_at)}</span></li>}
