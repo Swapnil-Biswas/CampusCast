@@ -11,7 +11,7 @@ export const metadata = { title: "Department notifications" };
 
 export default async function Department({ searchParams }) {
   const f = readFilters(await searchParams);
-  const { supabase, user, isSuper } = await requireVerified();
+  const { supabase, user, isSuper, isAdmin } = await requireVerified();
   const [{ list, count, error }, { canPost }] = await Promise.all([
     loadFeed(supabase, user, f, { category: "department" }),
     circularPoster(supabase, user.id, isSuper),
@@ -20,7 +20,10 @@ export default async function Department({ searchParams }) {
     <>
       <div className="page-head">
         <div><h1>Department notifications</h1><p>Circulars from your department and year. Open one to read the original and see its dates. {count ?? list.length} for you.</p></div>
-        {canPost && <Link className="btn" href="/dashboard/department/manage"><Upload size={16} /> Post a circular</Link>}
+        <div className="filters">
+          {canPost && <Link className="btn" href="/dashboard/department/manage"><Upload size={16} /> Post a circular</Link>}
+          {isAdmin && <Link className="btn-s" href="/dashboard/admin/routine"><Upload size={16} /> Upload class routine</Link>}
+        </div>
       </div>
       <Suspense fallback={null}><FeedFilters show={["urgency", "year", "unread", "saved"]} /></Suspense>
       {error && <p className="form-msg err" role="alert">{error.message}</p>}
