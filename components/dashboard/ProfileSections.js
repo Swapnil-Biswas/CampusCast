@@ -48,7 +48,7 @@ export function PhotoPicker({ userId, name, url }) {
           <button type="button" className="btn-s" disabled={busy || pending} onClick={() => input.current.click()}>{busy ? "Uploading…" : url ? "Change photo" : "Add a photo"}</button>
           {url && <button type="button" className="btn-s ghost" disabled={busy || pending} onClick={() => act(() => setPhoto(false), () => router.refresh())}>Remove</button>}
         </div>
-        <p className="audience">Only you can see it.</p>
+        <p className="audience">Other verified students can see it, for example in Connect.</p>
         {msg && <p className="form-msg err" role="alert">{msg}</p>}
       </div>
     </div>

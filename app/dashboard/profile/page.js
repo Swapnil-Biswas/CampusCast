@@ -47,7 +47,7 @@ export default async function Profile() {
         <h2>Your details</h2>
         {detailsErr
           ? <p className="audience">Photo and personal details are being set up. Please check back soon.</p>
-          : <><p className="audience">All optional, and only you can see them.</p><DetailsForm details={details} /></>}
+          : <><p className="audience">All optional. Only you can see these details.</p><DetailsForm details={details} /></>}
       </section>
 
       <section>

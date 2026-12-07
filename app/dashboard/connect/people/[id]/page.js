@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { ExternalLink, Pencil } from "lucide-react";
 import { requireVerified } from "../../../../../lib/dash/ctx";
 import { shortBranch } from "../../../../../lib/dash/meta";
-import { MAX, initials } from "../../../../../lib/connect/profile";
+import { MAX } from "../../../../../lib/connect/profile";
+import PersonAvatar from "../../../../../components/dashboard/PersonAvatar";
+import { photoUrls } from "../../../../../lib/profile-details/photos";
 import { safeHref, safeLinkedIn } from "../../../../../lib/connect/links";
 import { isUuid } from "../../../../../lib/connect/ids";
 import { ReportBlock } from "../../../../../components/dashboard/Common";
@@ -35,6 +37,7 @@ export default async function Person({ params }) {
   }
   const p = data?.[0];
   if (!p) notFound();      // missing, hidden, blocked and not-allowed all look the same, so nothing leaks
+  const photos = await photoUrls(supabase, [p.id]);
 
   const faculty = p.person_type === "faculty";
   const li = safeLinkedIn(p.linkedin_url), gh = safeHref(p.github_url);
@@ -55,7 +58,7 @@ export default async function Person({ params }) {
         </div>
       )}
       <header className="person-head">
-        <span className="avatar big" aria-hidden="true">{initials(p.full_name)}</span>
+        <PersonAvatar big name={p.full_name} url={photos.get(p.id)} />
         <div>
           <h1 style={{ margin: 0 }}>{p.full_name || "BMSIT member"}</h1>
           <p className="audience" style={{ margin: "2px 0" }}>
