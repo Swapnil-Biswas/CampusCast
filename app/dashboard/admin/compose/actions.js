@@ -10,6 +10,8 @@ export async function publishNotice(_prev, fd) {
   const body = String(fd.get("body") || "").trim();
   if (title.length < 3) return { error: "Give the notice a title of at least 3 characters." };
   if (!body) return { error: "Write the notice text." };
+  // A notice filled in by the AI reader is published only after the person confirms they checked it.
+  if (fd.get("ai_read") === "1" && fd.get("checked") !== "on") return { error: "Tick the box to confirm you checked the details against the original notice." };
 
   const urgency = Number(fd.get("urgency") ?? 2);
   if (!isAdmin && urgency < 2) return { error: "Only admins can send Now or Today notices." };
