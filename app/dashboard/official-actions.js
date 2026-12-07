@@ -75,12 +75,23 @@ export async function setRsvp(id, status) {
   return { ok: true };
 }
 
-export async function setClubFollow(clubId, on) {
+// Makes the student's followed clubs exactly the ones picked.
+export async function setClubFollows(ids) {
   const { supabase, user } = await requireVerified();
-  const res = on
-    ? await supabase.from("club_follows").upsert({ user_id: user.id, club_id: clubId }, { onConflict: "user_id,club_id", ignoreDuplicates: true })
-    : await supabase.from("club_follows").delete().eq("user_id", user.id).eq("club_id", clubId);
-  if (res.error) return fail(res.error);
+  const want = new Set((Array.isArray(ids) ? ids : []).map(String).slice(0, 200));
+  const { data: now, error } = await supabase.from("club_follows").select("club_id").eq("user_id", user.id);
+  if (error) return fail(error);
+  const have = new Set(now.map((f) => f.club_id));
+  const add = [...want].filter((id) => !have.has(id)).map((id) => ({ user_id: user.id, club_id: id }));
+  const drop = [...have].filter((id) => !want.has(id));
+  if (add.length) {
+    const res = await supabase.from("club_follows").upsert(add, { onConflict: "user_id,club_id", ignoreDuplicates: true });
+    if (res.error) return fail(res.error);
+  }
+  if (drop.length) {
+    const res = await supabase.from("club_follows").delete().eq("user_id", user.id).in("club_id", drop);
+    if (res.error) return fail(res.error);
+  }
   revalidatePath("/dashboard", "layout");
   return { ok: true };
 }

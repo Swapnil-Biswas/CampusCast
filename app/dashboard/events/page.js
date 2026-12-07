@@ -7,7 +7,8 @@ import { eventPhase } from "../../../lib/events/status";
 import { categoryLabel } from "../../../lib/events/categories";
 import { legacyPosters } from "../../../lib/events/posters";
 import Countdown from "../../../components/dashboard/Countdown";
-import { FollowChip, RsvpButtons } from "../../../components/dashboard/OfficialActions";
+import ClubPicker from "../../../components/dashboard/ClubPicker";
+import { RsvpButtons } from "../../../components/dashboard/OfficialActions";
 import { Remind, Tabs } from "../../../components/dashboard/Bits";
 
 export const metadata = { title: "Cultural events" };
@@ -47,10 +48,7 @@ export default async function Events({ searchParams }) {
         {canPublish && <Link className="btn" href="/dashboard/events/manage">Post an event</Link>}
       </div>
 
-      <section aria-label="Clubs" style={{ marginBottom: 16 }}>
-        <p className="audience">CLUBS · FOLLOW TO HEAR FROM THEM</p>
-        <div className="filters">{(clubs || []).map((c) => <FollowChip key={c.id} club={c} on={followed.has(c.id)} />)}</div>
-      </section>
+      <ClubPicker clubs={clubs || []} followed={[...followed]} userId={user.id} />
 
       <Tabs tabs={TABS} current={tab} base="/dashboard/events" />
       {error && <p className="form-msg err">{error.message}</p>}
