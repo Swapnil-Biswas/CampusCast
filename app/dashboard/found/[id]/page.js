@@ -32,7 +32,13 @@ export default async function FoundItem({ params }) {
         <h2 style={{ fontFamily: "var(--font-d)", marginTop: 12 }}>Where and when</h2>
         <p style={{ whiteSpace: "pre-line" }}>{item.details}</p>
         <small>{fmtDate(item.created_at)}</small>
-        {mine ? <OwnControls item={item} /> : <div className="notice-actions"><ReportBlock kind="found_item" refId={item.id} ownerId={item.author_id} /></div>}
+        {mine ? <OwnControls item={item} /> : (
+          <div className="notice-actions">
+            <Link className="btn" href={`/dashboard/messages?with=${item.author_id}`}>Message the {item.kind === "lost" ? "owner" : "finder"}</Link>
+            <ReportBlock kind="found_item" refId={item.id} ownerId={item.author_id} />
+            <p className="audience" style={{ width: "100%", margin: 0 }}>Messages are text only and visible to the two of you. Your name shows to them.</p>
+          </div>
+        )}
       </article>
     </>
   );
