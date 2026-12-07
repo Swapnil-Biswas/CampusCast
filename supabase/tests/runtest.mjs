@@ -50,7 +50,8 @@ await db.exec(`
 const files = ["setup.sql", "dashboard-1-engine.sql", "dashboard-2-admin.sql", "dashboard-3-official.sql", "dashboard-4-community.sql", "dashboard-6-exams.sql", "dashboard-9-connect-people.sql", ...process.argv.slice(3)];
 for (const f of files) {
   const p = path.join(root, "supabase", f);
-  try { await db.exec(fs.readFileSync(p, "utf8")); }
+  // The scheduler and web-request extensions don't exist in memory; the SQL only uses them inside functions.
+  try { await db.exec(fs.readFileSync(p, "utf8").replace(/^create extension if not exists pg_(cron|net);/gm, "")); }
   catch (e) { console.error(`Could not apply ${f}: ${e.message}`); process.exit(1); }
 }
 await db.exec("grant all on all tables in schema public to authenticated; grant all on all sequences in schema public to authenticated; grant select, insert, update, delete on storage.objects to authenticated; grant select on storage.buckets to authenticated;");

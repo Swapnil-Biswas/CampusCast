@@ -1,6 +1,7 @@
 -- The profile page: private student details and a profile photo. Safe to re-run. Run after setup.sql.
 --
 --   * Only the student can read or change their own details and photo. Nobody else can, admins included.
+--     (dashboard-29 later lets other students see the photo, not the details.)
 --   * Everything is optional. Government ID numbers are not collected.
 
 create table if not exists public.student_details (

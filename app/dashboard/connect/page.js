@@ -4,6 +4,8 @@ import { shortBranch, timeAgo } from "../../../lib/dash/meta";
 import { OwnPostControls, PostForm, RequestRow } from "../../../components/dashboard/ConnectUI";
 import { ReportBlock, RequestBox } from "../../../components/dashboard/Common";
 import { Tabs } from "../../../components/dashboard/Bits";
+import PersonAvatar from "../../../components/dashboard/PersonAvatar";
+import { photoUrls } from "../../../lib/profile-details/photos";
 
 export const metadata = { title: "Connect" };
 const TABS = [["board", "Browse"], ["mine", "My posts"], ["requests", "Requests"]];
@@ -34,6 +36,7 @@ export default async function Connect({ searchParams }) {
   const peopleIds = [...new Set([...(posts || []).map((p) => p.author_id), ...(reqPosts || []).map((p) => p.author_id), ...(inReqs || []).map((r) => r.requester_id)])];
   const { data: people } = peopleIds.length ? await supabase.rpc("author_names", { p_ids: peopleIds }) : { data: [] };
   const who = new Map((people || []).map((p) => [p.id, p]));
+  const photos = await photoUrls(supabase, peopleIds);
   const myReqByPost = new Map((myReqs || []).map((r) => [r.post_id, r]));
   const pendingIn = (inReqs || []).filter((r) => r.status === "pending").length;
 
@@ -59,8 +62,8 @@ export default async function Connect({ searchParams }) {
       {tab === "requests" ? (
         <div className="feed">
           {!(inReqs?.length || myReqs?.length) && <div className="empty"><h2>No requests yet</h2><p>Requests you send and receive show up here.</p></div>}
-          {(inReqs || []).map((r) => <RequestRow key={r.id} r={r} incoming title={r.connect_posts.title} person={who.get(r.requester_id)} />)}
-          {(myReqs || []).map((r) => <RequestRow key={r.id} r={r} title={postById.get(r.post_id)?.title || "A post"} person={who.get(postById.get(r.post_id)?.author_id)} />)}
+          {(inReqs || []).map((r) => <RequestRow key={r.id} r={r} incoming title={r.connect_posts.title} person={who.get(r.requester_id)} avatar={<PersonAvatar name={who.get(r.requester_id)?.full_name} url={photos.get(r.requester_id)} />} />)}
+          {(myReqs || []).map((r) => <RequestRow key={r.id} r={r} title={postById.get(r.post_id)?.title || "A post"} person={who.get(postById.get(r.post_id)?.author_id)} avatar={<PersonAvatar name={who.get(postById.get(r.post_id)?.author_id)?.full_name} url={photos.get(postById.get(r.post_id)?.author_id)} />} />)}
         </div>
       ) : !posts?.length ? (
         <div className="empty"><h2>{tab === "mine" ? "You have not posted yet" : "No posts match"}</h2><p>{tab === "mine" ? "Post what you are building and who you need." : "Be the first to post, or loosen the filters."}</p></div>
@@ -76,7 +79,10 @@ export default async function Connect({ searchParams }) {
                 <span className="when">{timeAgo(p.created_at)}</span>
               </div>
               <h3 className="notice-title">{p.title}</h3>
-              <p className="audience">{mine ? "You" : a?.full_name || "A student"}{a?.branch ? ` · ${shortBranch(a.branch)} · Year ${a.year}` : ""}</p>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "4px 0 8px" }}>
+                <PersonAvatar name={a?.full_name} url={photos.get(p.author_id)} />
+                <p className="audience" style={{ margin: 0 }}>{mine ? "You" : a?.full_name || "A student"}{a?.branch ? ` · ${shortBranch(a.branch)} · Year ${a.year}` : ""}</p>
+              </div>
               <p style={{ whiteSpace: "pre-wrap" }}>{p.body}</p>
               {p.skills?.length > 0 && <div className="checks" style={{ margin: "6px 0" }}>{p.skills.map((s) => <Link key={s} className="chip" href={`/dashboard/connect?skill=${encodeURIComponent(s)}`}>{s}</Link>)}</div>}
               <div className="notice-actions">
