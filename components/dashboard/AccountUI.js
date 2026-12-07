@@ -5,6 +5,7 @@ import { markAllNotificationsRead, removeReminder } from "../../app/dashboard/ac
 import { unblockUser } from "../../app/dashboard/community-actions";
 import { removePushSubscription, savePrefs, saveProfile, savePushSubscription, sendTestAlert } from "../../app/dashboard/account-actions";
 import { useAct } from "./Common";
+import { SECTIONS } from "../../lib/routine/routine";
 
 export function RemoveReminder({ id }) {
   const { pending, act } = useAct();

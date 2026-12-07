@@ -26,7 +26,7 @@ export default function Shell({ user, unread, children }) {
   return (
     <div className="dash">
       <aside className={"dash-side" + (open ? " open" : "")} aria-label="Dashboard navigation">
-        <Link href="/" className="dash-brand">Campus<i>Cast</i></Link>
+        <Link href="/" className="dash-brand"><img src="/logo.png" alt="" width="36" height="36" className="brand-mark" />Campus<i>Cast</i></Link>
         <nav>
           {groups.map((g) => (
             <div className="nav-group" key={g.group}>
@@ -39,7 +39,7 @@ export default function Shell({ user, unread, children }) {
           ))}
         </nav>
         <div className="side-user">
-          <Link href="/dashboard/profile" className="avatar" aria-label="Your profile">{(user.name || "?").slice(0, 1).toUpperCase()}</Link>
+          <Link href="/dashboard/profile" className="avatar" aria-label="Your profile">{user.photo ? <img src={user.photo} alt="" style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }} /> : (user.name || "?").slice(0, 1).toUpperCase()}</Link>
           <Link href="/dashboard/profile" className="who"><b>{user.name}</b><small>{shortBranch(user.branch)} · Year {user.year}{user.role !== "student" ? ` · ${ROLE_LABEL[user.role]}` : ""}</small></Link>
           <form action={signOut}><button className="icon-btn" aria-label="Sign out" title="Sign out"><LogOut size={18} /></button></form>
         </div>
@@ -54,7 +54,7 @@ export default function Shell({ user, unread, children }) {
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search notices, exams, deadlines…" aria-label="Search notices" />
           </form>
           <NotificationBell userId={user.id} initialUnread={unread} />
-          <Link href="/dashboard/profile" className="avatar sm" aria-label="Your profile">{(user.name || "?").slice(0, 1).toUpperCase()}</Link>
+          <Link href="/dashboard/profile" className="avatar sm" aria-label="Your profile">{user.photo ? <img src={user.photo} alt="" style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }} /> : (user.name || "?").slice(0, 1).toUpperCase()}</Link>
         </header>
         <main className="dash-main" id="main">{children}</main>
       </div>
