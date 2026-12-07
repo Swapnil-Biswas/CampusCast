@@ -619,3 +619,23 @@ button.chip:hover:not(:disabled), label.chip:hover, a.chip:hover, .checks label:
 @media (max-width: 640px) { .sec-grid { grid-template-columns: 1fr; } }
 .sec-box { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
 .sec-box h3 { margin: 0 0 6px; font-family: var(--font-d); font-size: 16px; }
+
+/* ===== Phone layout: filters scroll sideways, bigger tap targets, calmer spacing ===== */
+@media (max-width: 720px) {
+  .filters, .pp-chips { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 4px; }
+  .filters::-webkit-scrollbar, .pp-chips::-webkit-scrollbar { display: none; }
+  .filters > *, .pp-chips > *, .seg { flex: none; }
+  .filters, .pp-chips { margin-left: -14px; margin-right: -14px; padding-left: 14px; padding-right: 14px; scroll-padding-inline: 14px; }
+  .filters[aria-label="Filter notices"] { top: 56px; margin: 0 -14px 14px; padding: 8px 14px; }
+  .chip, .seg button { min-height: 40px; display: inline-flex; align-items: center; }
+  .seg button { padding: 6px 14px; }
+  .sel select, .field select { min-height: 40px; }
+  .notice { padding: 12px 14px; }
+  .notice-title { font-size: 18px; }
+  .page-head { flex-direction: column; align-items: stretch; }
+  .page-head .btn, .page-head .btn-s { width: 100%; justify-content: center; }
+  .today-grid { grid-template-columns: 1fr; }
+  .sec-grid { grid-template-columns: 1fr; }
+  .dash-main { padding: 16px 14px 96px; }
+  .tabbar a { min-height: 56px; justify-content: center; }
+}
