@@ -1,9 +1,9 @@
 "use client";
-import useDragScroll from "./useDragScroll";
+import useSidebar from "./useSidebar";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, Menu, Search, X } from "lucide-react";
+import { LogOut, Menu, RotateCcw, Search, X } from "lucide-react";
 import { NAV, ROLE_LABEL, shortBranch } from "../../lib/dash/meta";
 import { NAV_ICONS } from "./icons";
 import NotificationBell from "./Bell";
@@ -22,29 +22,34 @@ export default function Shell({ user, unread, children }) {
   const active = (i) => (i.exact ? path === i.href : path === i.href || path.startsWith(i.href + "/"));
   const tabs = ["/dashboard", "/dashboard/calendar", "/dashboard/connect", "/dashboard/notes", "/dashboard/saved"];
 
-  const dragScroll = useDragScroll();
+  const side = useSidebar();
   const search = (e) => { e.preventDefault(); router.push(`/dashboard?q=${encodeURIComponent(q.trim())}`); };
 
   return (
     <div className="dash">
-      <aside className={"dash-side" + (open ? " open" : "")} aria-label="Dashboard navigation">
-        <Link href="/" className="dash-brand"><img src="/logo.png" alt="" width="36" height="36" className="brand-mark" />Campus<i>Cast</i></Link>
-        <nav {...dragScroll}>
-          {groups.map((g) => (
-            <div className="nav-group" key={g.group}>
-              <p>{g.group}</p>
-              {g.items.map((i) => {
-                const Icon = NAV_ICONS[i.icon];
-                return <Link key={i.href} href={i.href} className={active(i) ? "on" : ""} aria-current={active(i) ? "page" : undefined}><Icon size={18} /> {i.label}</Link>;
-              })}
-            </div>
-          ))}
+      <aside className={"dash-side" + (open ? " open" : "") + (side.mini ? " mini" : "") + (side.resizing ? " resizing" : "")} style={{ "--side": `${side.width}px` }} aria-label="Dashboard navigation">
+        <Link href="/" className="dash-brand"><img src="/logo.png" alt="" width="36" height="36" className="brand-mark" /><span>Campus<i>Cast</i></span></Link>
+        <nav>
+          {groups.map((g) => {
+            const items = side.sorted(g.group, g.items);
+            return (
+              <div className="nav-group" key={g.group}>
+                <p>{g.group}</p>
+                {items.map((i) => {
+                  const Icon = NAV_ICONS[i.icon];
+                  return <Link key={i.href} href={i.href} className={active(i) ? "on" : ""} aria-current={active(i) ? "page" : undefined} title={side.mini ? i.label : undefined} {...side.item(g.group, items, i.href)}><Icon size={18} /> <span>{i.label}</span></Link>;
+                })}
+              </div>
+            );
+          })}
+          {side.custom && <button type="button" className="nav-reset" onClick={side.reset} title="Reset menu order"><RotateCcw size={14} /> <span>Reset menu order</span></button>}
         </nav>
         <div className="side-user">
           <Link href="/dashboard/profile" className="avatar" aria-label="Your profile">{user.photo ? <img src={user.photo} alt="" style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }} /> : (user.name || "?").slice(0, 1).toUpperCase()}</Link>
           <Link href="/dashboard/profile" className="who"><b>{user.name}</b><small>{shortBranch(user.branch)} · Year {user.year}{user.role !== "student" ? ` · ${ROLE_LABEL[user.role]}` : ""}</small></Link>
           <form action={signOut}><button className="icon-btn" aria-label="Sign out" title="Sign out"><LogOut size={18} /></button></form>
         </div>
+        <div className="side-resize" {...side.handle} />
       </aside>
       {open && <div className="dash-scrim" onClick={() => setOpen(false)} />}
 

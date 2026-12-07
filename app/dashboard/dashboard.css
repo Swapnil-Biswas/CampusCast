@@ -14,7 +14,22 @@
 .dash-side > :not(nav) { flex-shrink: 0; }
 .dash-side nav { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; display: flex; flex-direction: column; gap: 14px; }
 .dash-side nav::-webkit-scrollbar { display: none; }
-.dash-side nav.dragging, .dash-side nav.dragging a { cursor: grabbing; user-select: none; }
+.dash-side nav a svg { flex: none; }
+.dash-side nav a span, .dash-brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.dash-side nav a[data-held] { opacity: .45; outline: 2px dashed var(--mustard); outline-offset: -2px; }
+.dash .nav-reset { display: flex; align-items: center; justify-content: center; gap: 6px; background: transparent; border: 0; color: inherit; opacity: .6; font-size: 12px; padding: 6px; }
+.dash .nav-reset:hover { opacity: 1; }
+.side-resize { position: absolute; top: 0; right: 0; bottom: 0; width: 7px; cursor: col-resize; touch-action: none; }
+.side-resize:hover, .side-resize:focus-visible, .dash-side.resizing .side-resize { background: rgba(246, 239, 224, .22); }
+.dash-side.resizing { user-select: none; }
+@media (min-width: 901px) {
+  .dash-side.mini { padding-left: 10px; padding-right: 10px; }
+  .dash-side.mini .dash-brand { padding: 0; display: flex; justify-content: center; }
+  .dash-side.mini .dash-brand span, .dash-side.mini nav a span, .dash-side.mini .nav-group p, .dash-side.mini .nav-reset span, .dash-side.mini .who { display: none; }
+  .dash-side.mini .nav-group a { justify-content: center; gap: 0; padding: 10px 0; }
+  .dash-side.mini .nav-group + .nav-group { border-top: 1px solid rgba(246, 239, 224, .18); padding-top: 10px; }
+  .dash-side.mini .side-user { flex-direction: column; }
+}
 .nav-group p { font-family: var(--font-m); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .55; margin: 0 10px 4px; }
 .nav-group a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; text-decoration: none; opacity: .85; }
 .nav-group a:hover { background: rgba(246, 239, 224, .09); opacity: 1; }
@@ -190,6 +205,7 @@
 @media (max-width: 900px) {
   .dash-side { position: fixed; z-index: 50; left: 0; top: 0; transform: translateX(-100%); transition: transform .2s; width: min(300px, 86vw); }
   .dash-side.open { transform: none; }
+  .side-resize { display: none; }
   .dash-close { display: grid; position: absolute; right: 8px; top: 14px; color: var(--cream); }
   .dash-burger { display: grid; }
   .dash-top { padding: 8px 12px; }
