@@ -4,56 +4,67 @@ import { requireVerified } from "../../lib/dash/ctx";
 import { loadFeed, readFilters } from "../../lib/dash/feed";
 import { timeAgo } from "../../lib/dash/meta";
 import { TAB_LABELS } from "../../lib/exams/student";
+import { HOME_CATEGORIES, MODULE_KEYS } from "../../lib/dash/homeCategories";
+import { loadModuleItems } from "../../lib/dash/homeItems";
 import FeedFilters from "../../components/dashboard/FeedFilters";
 import NoticeCard from "../../components/dashboard/NoticeCard";
-import { RecentFound } from "../../components/dashboard/FoundUI";
-import { recentFound } from "../../lib/found/recent";
+import HomeModuleList from "../../components/dashboard/HomeModuleList";
 
 export const metadata = { title: "Home feed" };
+
+const HEADINGS = Object.fromEntries(HOME_CATEGORIES.map(([v, l]) => [v, l]));
 
 export default async function Home({ searchParams }) {
   const f = readFilters(await searchParams);
   const { supabase, user, profile } = await requireVerified();
-  // Examinations live in their own table, so the Examinations filter shows exam notices instead of announcements.
-  const examMode = f.category === "exam";
-  const [{ list, count, total, error }, { data: clubs }, recent, { data: exams, error: examError }] = await Promise.all([
-    examMode ? Promise.resolve({ list: [] }) : loadFeed(supabase, user, f),
+  const cat = f.category;
+  const examMode = cat === "exam";
+  const moduleMode = MODULE_KEYS.includes(cat);
+
+  // Each choice loads only its own items. "All" and "Department" use the announcements feed.
+  const [feed, { data: clubs }, exams, mod] = await Promise.all([
+    examMode || moduleMode ? Promise.resolve({ list: [] }) : loadFeed(supabase, user, f),
     supabase.from("clubs").select("id,name").order("name"),
-    examMode ? Promise.resolve([]) : recentFound(supabase),
     examMode
       ? supabase.from("exam_notices").select("id, title, category, special_kind, academic_year, published_at").eq("status", "published").order("published_at", { ascending: false }).limit(60)
       : Promise.resolve({ data: [] }),
+    moduleMode ? loadModuleItems(supabase, cat) : Promise.resolve({ items: [] }),
   ]);
+  const { list, count, total, error } = feed;
 
   const mustAck = list.filter((n) => n.urgency === 0 && !n.acked_at);
   const rest = list.filter((n) => !mustAck.includes(n));
   const unreadCount = list.filter((n) => !n.read_at).length;
   const first = (profile.full_name || "").split(" ")[0] || "there";
-  const shown = examMode ? (exams || []).length : count ?? list.length;
+  const shown = examMode ? (exams.data || []).length : moduleMode ? mod.items.length : count ?? list.length;
   const filtered = Object.entries(f).some(([k, v]) => k !== "open" && v);
+  const noun = HEADINGS[cat] || "notice";
 
   return (
     <>
       <div className="page-head">
         <div>
           <h1>Hi {first}, here is what matters</h1>
-          <p>{shown} {examMode ? "examination notice" : "notice"}{shown === 1 ? "" : "s"} for you{examMode ? "" : ` · ${unreadCount} unread`}{!examMode && total != null && total !== count ? ` · ${total} on campus in total` : ""}</p>
+          <p>
+            {shown} {examMode || moduleMode ? `${noun.toLowerCase()} item${shown === 1 ? "" : "s"}` : `notice${shown === 1 ? "" : "s"} for you`}
+            {!examMode && !moduleMode && ` · ${unreadCount} unread`}
+            {!examMode && !moduleMode && total != null && total !== count ? ` · ${total} on campus in total` : ""}
+          </p>
         </div>
       </div>
 
-      <Suspense fallback={null}><FeedFilters clubs={clubs || []} /></Suspense>
-
-      {!examMode && <RecentFound items={recent} />}
+      <Suspense fallback={null}><FeedFilters clubs={clubs || []} categories={HOME_CATEGORIES} /></Suspense>
 
       {error && <p className="form-msg err" role="alert">Could not load notices: {error.message}</p>}
-      {examError && <p className="form-msg err" role="alert">Could not load examination notices: {examError.message}</p>}
+      {examMode && exams.error && <p className="form-msg err" role="alert">Could not load examination notices: {exams.error.message}</p>}
+      {moduleMode && mod.error && <p className="form-msg err" role="alert">Could not load {noun.toLowerCase()}: {mod.error.message}</p>}
 
       {examMode ? (
-        (exams || []).length === 0 ? (
+        (exams.data || []).length === 0 ? (
           <div className="empty"><h2>No examination notices right now</h2><p>Timetables and exam notices for your department appear here once they are published.</p></div>
         ) : (
           <div className="feed">
-            {exams.map((n) => (
+            {exams.data.map((n) => (
               <Link key={n.id} className="notice" href={`/dashboard/exams?tab=${n.category}`} style={{ "--u": "#e8603c", textDecoration: "none", color: "inherit" }}>
                 <div className="notice-top">
                   <span className="pill soft" style={{ "--c": "#e8603c" }}>{TAB_LABELS[n.category] || "Examination"}</span>
@@ -66,6 +77,8 @@ export default async function Home({ searchParams }) {
             ))}
           </div>
         )
+      ) : moduleMode ? (
+        <HomeModuleList items={mod.items} empty={`No ${noun.toLowerCase()} right now`} heading={noun} />
       ) : (
         <>
           {mustAck.length > 0 && (

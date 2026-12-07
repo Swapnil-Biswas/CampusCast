@@ -5,7 +5,7 @@ import { CATEGORIES, URGENCY, shortBranch } from "../../lib/dash/meta";
 import { BRANCHES, YEARS } from "../../lib/college";
 
 // Filters live in the URL, so a filtered feed can be bookmarked or shared.
-export default function FeedFilters({ clubs, show = ["category", "urgency", "dept", "year", "club", "unread", "saved"] }) {
+export default function FeedFilters({ clubs, categories, show = ["category", "urgency", "dept", "year", "club", "unread", "saved"] }) {
   const router = useRouter();
   const path = usePathname();
   const sp = useSearchParams();
@@ -34,7 +34,7 @@ export default function FeedFilters({ clubs, show = ["category", "urgency", "dep
           ))}
         </div>
       )}
-      {show.includes("category") && <Select k="category" label="Category">{Object.entries(CATEGORIES).map(([id, c]) => <option key={id} value={id}>{c.label}</option>)}</Select>}
+      {show.includes("category") && <Select k="category" label="Category">{categories ? categories.filter(([id]) => id).map(([id, label]) => <option key={id} value={id}>{label}</option>) : Object.entries(CATEGORIES).map(([id, c]) => <option key={id} value={id}>{c.label}</option>)}</Select>}
       {show.includes("dept") && <Select k="dept" label="Department">{BRANCHES.map((b) => <option key={b} value={b}>{shortBranch(b)}</option>)}</Select>}
       {show.includes("year") && <Select k="year" label="Year">{YEARS.map((y) => <option key={y} value={y}>Year {y}</option>)}</Select>}
       {show.includes("club") && clubs?.length > 0 && <Select k="club" label="Club">{clubs.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>}
