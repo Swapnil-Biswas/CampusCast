@@ -1,4 +1,5 @@
 import { classesOn, DAY_NAMES, parseRoutineCsv } from "../../../lib/routine/routine";
+import SectionPicker from "../../../components/dashboard/SectionPicker";
 import Link from "next/link";
 import { Download } from "lucide-react";
 import { requireVerified } from "../../../lib/dash/ctx";
@@ -51,6 +52,27 @@ export default async function Calendar({ searchParams }) {
         <div><h1>Calendar</h1><p>Exams, workshops, hackathon deadlines, events and mentor sessions in one place, for the next 90 days.</p></div>
         <a className="btn-s" href="/dashboard/calendar/ics"><Download size={16} /> Add to my phone calendar (.ics)</a>
       </div>
+      <section className="today" aria-label="Your classes today" style={{ marginBottom: 18 }}>
+        <div className="today-head"><h2>Your classes today</h2><span>{me?.section ? `Section ${me.section} · ${DAY_NAMES[weekday] || "Sunday"}` : ""}</span></div>
+        {!me?.section ? (
+          <SectionPicker current="" />
+        ) : myClasses.length === 0 ? (
+          <p className="audience">{weekday === 0 ? "No classes on Sunday." : "No classes for your section today."}</p>
+        ) : (
+          <ul className="today-list">
+            {myClasses.map((c) => (
+              <li key={c.start_time + c.subject_name}>
+                <div className="today-row">
+                  <b>{c.subject_name}</b>
+                  <small>{c.start_time.slice(0, 5)}–{c.end_time.slice(0, 5)}{c.room ? ` · Room ${c.room}` : ""}{c.teacher ? ` · ${c.teacher}` : ""}</small>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        {me?.section && <details style={{ marginTop: 8 }}><summary className="audience">Change section</summary><SectionPicker current={me.section} /></details>}
+      </section>
+
       <div className="filters">
         <Link className={"chip" + (!mineOnly ? " on" : "")} href={href({ view: "" })}>Everything</Link>
         <Link className={"chip" + (mineOnly ? " on" : "")} href={href({ view: "mine" })}>Only what I signed up for</Link>
