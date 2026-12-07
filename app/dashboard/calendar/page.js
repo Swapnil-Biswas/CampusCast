@@ -80,8 +80,8 @@ export default async function Calendar({ searchParams }) {
         ) : sectionGroups.every((g) => g.classes.length === 0) ? (
           <p className="audience">No classes today.</p>
         ) : (
-          sectionGroups.map((g) => (
-            <div key={g.section} style={{ marginBottom: 12 }}>
+          <div className="sec-grid">{sectionGroups.map((g) => (
+            <div key={g.section} className="sec-box">
               <h3 style={{ fontSize: 15, margin: "8px 0 4px" }}>Section {g.section}{g.section === me?.section ? " (yours)" : ""}</h3>
               {g.classes.length === 0 ? <p className="audience">No classes for this section today.</p> : (
                 <ul className="today-list">{withBreaks(g.classes).map((c) => c.break ? (<li key={c.key} className="audience" style={{ padding: "4px 10px" }}>{c.label} · {c.time}</li>) : (
@@ -89,7 +89,7 @@ export default async function Calendar({ searchParams }) {
                 ))}</ul>
               )}
             </div>
-          ))
+          ))}</div>
         )}
         {me?.section && !isAdmin && <details style={{ marginTop: 8 }}><summary className="audience">Change section</summary><SectionPicker current={me.section} /></details>}
       </section>
