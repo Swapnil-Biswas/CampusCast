@@ -12,7 +12,9 @@
 .dash-brand i { color: var(--mustard); font-style: normal; }
 .dash-close { display: none; }
 .dash-side > :not(nav) { flex-shrink: 0; }
-.dash-side nav { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(246, 239, 224, .3) transparent; display: flex; flex-direction: column; gap: 14px; }
+.dash-side nav { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; display: flex; flex-direction: column; gap: 14px; }
+.dash-side nav::-webkit-scrollbar { display: none; }
+.dash-side nav.dragging, .dash-side nav.dragging a { cursor: grabbing; user-select: none; }
 .nav-group p { font-family: var(--font-m); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .55; margin: 0 10px 4px; }
 .nav-group a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; text-decoration: none; opacity: .85; }
 .nav-group a:hover { background: rgba(246, 239, 224, .09); opacity: 1; }
