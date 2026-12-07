@@ -41,9 +41,10 @@ export default async function Calendar({ searchParams }) {
   ]);
   // Today in India: 1 = Monday ... 6 = Saturday (Sunday has no classes).
   const weekday = new Date(Date.now() + 5.5 * 36e5).getUTCDay();
-  // Students see their own section. Admins see every section of their department: their own first, then A to F.
+  // Students see their own section. Admins see every section of their department that has a routine: their own first, then in order.
   const deptRows = (routine || []).filter((r) => typeof sem === "number" && r.semester === sem && r.department === me?.branch);
-  const sectionOrder = isAdmin ? [...new Set([me?.section, ...SECTIONS].filter(Boolean))] : [me?.section].filter(Boolean);
+  const withRoutine = SECTIONS.filter((s) => deptRows.some((r) => r.section === s));
+  const sectionOrder = isAdmin ? [...new Set([me?.section, ...withRoutine].filter(Boolean))] : [me?.section].filter(Boolean);
   const sectionGroups = sectionOrder.map((s) => {
     const seen = new Set();
     const classes = classesOn(deptRows.filter((r) => r.section === s), weekday).filter((c) => { const k = `${c.start_time}|${c.subject_name}`; if (seen.has(k)) return false; seen.add(k); return true; });

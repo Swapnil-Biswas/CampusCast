@@ -46,8 +46,14 @@ test("department and semester can come from the form instead of the file", () =>
   assert.equal(r.rows[0].semester, 3);
 });
 
-test("the section list is A to F", () => {
-  assert.deepEqual(SECTIONS, ["A", "B", "C", "D", "E", "F"]);
+test("the section list is A to O", () => {
+  assert.deepEqual(SECTIONS, "ABCDEFGHIJKLMNO".split(""));
+});
+
+test("sections G to O are accepted, P is not", () => {
+  const head = "section,day,start_time,end_time,subject_name\n";
+  assert.deepEqual(parseRoutineCsv(head + "O,Mon,08:30,09:25,OS", { department: "CSE", semester: 3 }).errors, []);
+  assert.equal(parseRoutineCsv(head + "P,Mon,08:30,09:25,OS", { department: "CSE", semester: 3 }).errors.length, 1);
 });
 
 test("classesOn returns only that weekday, in time order", () => {
