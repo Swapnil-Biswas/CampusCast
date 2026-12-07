@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
-import { Paperclip, Send, Users, X } from "lucide-react";
+import { CloudUpload, Loader2, Paperclip, Send, Sparkles, Users, X } from "lucide-react";
 import { BRANCHES, YEARS } from "../../lib/college";
 import { CATEGORIES, URGENCY, shortBranch } from "../../lib/dash/meta";
 import { browserClient } from "../../lib/supabase/client";
@@ -27,6 +27,50 @@ export default function ComposeForm({ clubs, isAdmin, userId }) {
   const [upErr, setUpErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [reach, setReach] = useState(null);
+  // Fields the AI can fill from an uploaded notice. The person checks them and confirms before publishing.
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [category, setCategory] = useState("general");
+  const [eventAt, setEventAt] = useState("");
+  const [read, setRead] = useState(null);          // { name, timeGuessed } once a file has been read
+  const [reading, setReading] = useState(false);
+  const [readErr, setReadErr] = useState("");
+  const [checked, setChecked] = useState(false);
+  const [over, setOver] = useState(false);
+
+  // Sends the notice to the AI reader, fills the form, and attaches the original file.
+  const readNotice = async (file) => {
+    if (!file) return;
+    setReadErr("");
+    if (file.size > 20 * 1048576) return setReadErr("That file is over 20 MB. Compress it and try again.");
+    setReading(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/notices/read", { method: "POST", body: fd });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) { setReadErr(out.error || "Could not read that file."); return; }
+      const v = out.values || {};
+      if (v.title) setTitle(v.title);
+      if (v.body) setBody(v.body);
+      setCategory(v.category || "general");
+      setDepts(v.depts || []);
+      setYears(v.years || []);
+      setEventAt(v.eventAt || "");
+      setRead({ name: file.name, timeGuessed: !!v.eventTimeGuessed });
+      setChecked(false);
+      // Keep the original with the notice, so students can open it.
+      if (files.length < MAX_FILES && file.size <= MAX_MB * 1048576) {
+        const path = `${userId}/${Date.now()}-${file.name.replace(/[^\w.-]+/g, "_")}`;
+        const { error } = await browserClient().storage.from("announcement-files").upload(path, file, { contentType: file.type });
+        if (!error) setFiles((p) => [...p, { name: file.name, path, size: file.size, type: file.type }]);
+      }
+    } catch {
+      setReadErr("Could not reach the reader. Check your connection and try again.");
+    } finally {
+      setReading(false);
+    }
+  };
 
   // Live "reaches N students" preview as the audience changes.
   useEffect(() => {
@@ -73,12 +117,29 @@ export default function ComposeForm({ clubs, isAdmin, userId }) {
 
   return (
     <form action={action} className="form">
-      <div className="field"><label htmlFor="title">Title</label><input id="title" name="title" type="text" required minLength={3} maxLength={140} placeholder="e.g. Mid-term exam schedule released" /></div>
-      <div className="field"><label htmlFor="body">Message</label><textarea id="body" name="body" required maxLength={4000} placeholder="What do students need to know or do?" /></div>
+      <label className={"drop" + (over ? " over" : "")}
+        onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
+        onDrop={(e) => { e.preventDefault(); setOver(false); readNotice(e.dataTransfer.files?.[0]); }}>
+        {reading ? <Loader2 size={28} className="spin" aria-hidden="true" /> : <CloudUpload size={28} aria-hidden="true" />}
+        <b>{reading ? "Reading the notice…" : "Drop a notice PDF or photo here"}</b>
+        <span>or <u>browse files</u> · PDF, or a JPG / PNG / WebP photo · up to 20 MB. The AI fills the form below for you to check.</span>
+        <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" disabled={reading} aria-label="Upload a notice to read"
+          onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; readNotice(f); }} />
+      </label>
+      {readErr && <p className="form-msg err" role="alert">{readErr}</p>}
+      {read && (
+        <p className="form-msg" role="status">
+          <Sparkles size={15} style={{ verticalAlign: "-2px" }} /> Filled from <b>{read.name}</b>. Check every field against the original before publishing.
+          {read.timeGuessed ? " No time was printed, so the event time is set to 9:00 AM. Change it if needed." : ""}
+        </p>
+      )}
+
+      <div className="field"><label htmlFor="title">Title</label><input id="title" name="title" type="text" required minLength={3} maxLength={140} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Mid-term exam schedule released" /></div>
+      <div className="field"><label htmlFor="body">Message</label><textarea id="body" name="body" required maxLength={4000} value={body} onChange={(e) => setBody(e.target.value)} placeholder="What do students need to know or do?" /></div>
 
       <div className="field">
         <label htmlFor="category">Category</label>
-        <select id="category" name="category" defaultValue="general">{Object.entries(CATEGORIES).map(([id, c]) => <option key={id} value={id}>{c.label}</option>)}</select>
+        <select id="category" name="category" value={category} onChange={(e) => setCategory(e.target.value)}>{Object.entries(CATEGORIES).map(([id, c]) => <option key={id} value={id}>{c.label}</option>)}</select>
       </div>
 
       <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}>
@@ -118,7 +179,7 @@ export default function ComposeForm({ clubs, isAdmin, userId }) {
 
       <div className="reach" aria-live="polite"><Users size={18} style={{ verticalAlign: "-3px" }} /> Reaches <b>{reach ?? "…"}</b> student{reach === 1 ? "" : "s"}</div>
 
-      <div className="field"><label htmlFor="event_at">Event or deadline <small>(optional, lets students set reminders)</small></label><input id="event_at" name="event_at" type="datetime-local" /></div>
+      <div className="field"><label htmlFor="event_at">Event or deadline <small>(optional, lets students set reminders)</small></label><input id="event_at" name="event_at" type="datetime-local" value={eventAt} onChange={(e) => setEventAt(e.target.value)} /></div>
       <div className="field"><label htmlFor="publish_at">Publish at <small>(leave empty to publish now)</small></label><input id="publish_at" name="publish_at" type="datetime-local" /></div>
       <div className="field"><label htmlFor="expires_at">Hide after <small>(optional)</small></label><input id="expires_at" name="expires_at" type="datetime-local" /></div>
       {isAdmin && <label className="checks"><span style={{ display: "inline-flex", gap: 6 }}><input type="checkbox" name="pinned" /> Pin to the top of the feed</span></label>}
@@ -133,8 +194,16 @@ export default function ComposeForm({ clubs, isAdmin, userId }) {
       </div>
       <input type="hidden" name="attachments" value={JSON.stringify(files)} />
 
+      {read && (
+        <label className="checks"><span style={{ display: "inline-flex", gap: 8, alignItems: "flex-start" }}>
+          <input type="checkbox" name="checked" checked={checked} onChange={(e) => setChecked(e.target.checked)} required />
+          I have checked the title, message, audience and dates against the original notice.
+        </span></label>
+      )}
+      <input type="hidden" name="ai_read" value={read ? "1" : ""} />
+
       {state?.error && <p className="form-msg err" role="alert">{state.error}</p>}
-      <div><button className="btn" disabled={pending || busy}><Send size={18} /> {pending ? "Publishing…" : "Publish"}</button></div>
+      <div><button className="btn" disabled={pending || busy || reading || (read && !checked)}><Send size={18} /> {pending ? "Publishing…" : "Publish"}</button></div>
     </form>
   );
 }
