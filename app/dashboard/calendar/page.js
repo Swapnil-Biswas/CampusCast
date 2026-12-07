@@ -1,4 +1,4 @@
-import { classesOn, DAY_NAMES, parseRoutineCsv } from "../../../lib/routine/routine";
+import { classesOn, DAY_NAMES, parseRoutineCsv, SECTIONS } from "../../../lib/routine/routine";
 import SectionPicker from "../../../components/dashboard/SectionPicker";
 import Link from "next/link";
 import { Download } from "lucide-react";
@@ -19,7 +19,7 @@ export default async function Calendar({ searchParams }) {
   const sp = await searchParams;
   const mineOnly = sp.view === "mine";
   const type = TYPES.some(([v]) => v === sp.type) ? sp.type : "";
-  const { supabase, user } = await requireVerified();
+  const { supabase, user, isAdmin } = await requireVerified();
   const [{ items, reminders }, { data: me }, { data: sem }, { data: routine }] = await Promise.all([
     loadAgenda(supabase, user),
     supabase.from("profiles").select("branch, section").eq("id", user.id).maybeSingle(),
@@ -28,10 +28,14 @@ export default async function Calendar({ searchParams }) {
   ]);
   // Today in India: 1 = Monday ... 6 = Saturday (Sunday has no classes).
   const weekday = new Date(Date.now() + 5.5 * 36e5).getUTCDay();
-  // Only this student's department, semester and section. Admins can read every section, so filter here too.
-  const classRows = (routine || []).filter((r) => typeof sem === "number" && r.semester === sem && r.section === me?.section && r.department === me?.branch);
-  const seen = new Set();
-  const myClasses = me?.section ? classesOn(classRows, weekday).filter((c) => { const k = `${c.start_time}|${c.subject_name}`; if (seen.has(k)) return false; seen.add(k); return true; }) : [];
+  // Students see their own section. Admins see every section of their department: their own first, then A to F.
+  const deptRows = (routine || []).filter((r) => typeof sem === "number" && r.semester === sem && r.department === me?.branch);
+  const sectionOrder = isAdmin ? [...new Set([me?.section, ...SECTIONS].filter(Boolean))] : [me?.section].filter(Boolean);
+  const sectionGroups = sectionOrder.map((s) => {
+    const seen = new Set();
+    const classes = classesOn(deptRows.filter((r) => r.section === s), weekday).filter((c) => { const k = `${c.start_time}|${c.subject_name}`; if (seen.has(k)) return false; seen.add(k); return true; });
+    return { section: s, classes };
+  });
   const now = Date.now();
   const today = dayKey(now);
   const upcoming = items.filter((i) => new Date(i.at).getTime() >= now - 36e5 && (!mineOnly || i.mine) && (!type || i.kind === type));
@@ -54,25 +58,27 @@ export default async function Calendar({ searchParams }) {
         <div><h1>Calendar</h1><p>Exams, workshops, hackathon deadlines, events and mentor sessions in one place, for the next 90 days.</p></div>
         <a className="btn-s" href="/dashboard/calendar/ics"><Download size={16} /> Add to my phone calendar (.ics)</a>
       </div>
-      <section className="today" aria-label="Your classes today" style={{ marginBottom: 18 }}>
-        <div className="today-head"><h2>Your classes today</h2><span>{me?.section ? `Section ${me.section} · ${DAY_NAMES[weekday] || "Sunday"}` : ""}</span></div>
-        {!me?.section ? (
+      <section className="today" aria-label="Classes today" style={{ marginBottom: 18 }}>
+        <div className="today-head"><h2>{isAdmin ? "Classes today, all sections" : "Your classes today"}</h2><span>{DAY_NAMES[weekday] || "Sunday"}</span></div>
+        {!me?.section && !isAdmin ? (
           <SectionPicker current="" />
-        ) : myClasses.length === 0 ? (
-          <p className="audience">{weekday === 0 ? "No classes on Sunday." : "No classes for your section today."}</p>
+        ) : weekday === 0 ? (
+          <p className="audience">No classes on Sunday.</p>
+        ) : sectionGroups.every((g) => g.classes.length === 0) ? (
+          <p className="audience">No classes today.</p>
         ) : (
-          <ul className="today-list">
-            {myClasses.map((c) => (
-              <li key={c.start_time + c.subject_name}>
-                <div className="today-row">
-                  <b>{c.subject_name}</b>
-                  <small>{c.start_time.slice(0, 5)}–{c.end_time.slice(0, 5)}{c.room ? ` · Room ${c.room}` : ""}{c.teacher ? ` · ${c.teacher}` : ""}</small>
-                </div>
-              </li>
-            ))}
-          </ul>
+          sectionGroups.map((g) => (
+            <div key={g.section} style={{ marginBottom: 12 }}>
+              <h3 style={{ fontSize: 15, margin: "8px 0 4px" }}>Section {g.section}{g.section === me?.section ? " (yours)" : ""}</h3>
+              {g.classes.length === 0 ? <p className="audience">No classes for this section today.</p> : (
+                <ul className="today-list">{g.classes.map((c) => (
+                  <li key={c.start_time + c.subject_name}><div className="today-row"><b>{c.subject_name}</b><small>{c.start_time.slice(0, 5)}–{c.end_time.slice(0, 5)}</small></div></li>
+                ))}</ul>
+              )}
+            </div>
+          ))
         )}
-        {me?.section && <details style={{ marginTop: 8 }}><summary className="audience">Change section</summary><SectionPicker current={me.section} /></details>}
+        {me?.section && !isAdmin && <details style={{ marginTop: 8 }}><summary className="audience">Change section</summary><SectionPicker current={me.section} /></details>}
       </section>
 
       <div className="filters">
