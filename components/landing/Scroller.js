@@ -86,7 +86,9 @@ export default function Scroller() {
             if (!max || !self) return value;
             const y = value * max;
             const dir = self.direction;
-            const points = [0, stageTrigger.end, ...pages.map((t) => t.start)];
+            // Capped at the end of the page: the footer is shorter than the screen, so its start can never reach the top, and
+            // snapping there pushed the content up past the footer, leaving a blank strip.
+            const points = [0, stageTrigger.end, ...pages.map((t) => t.start)].map((pt) => Math.min(pt, max));
             let best = value, bestD = window.innerHeight * 0.5;
             for (const pt of points) {
               if (dir > 0 ? pt < y - 1 : pt > y + 1) continue;
