@@ -29,13 +29,21 @@ export async function proxy(request) {
     // Supabase unreachable: carry on signed out rather than failing the page.
   }
 
-  // Signed-in students and admins land on their dashboard instead of the marketing page.
-  if (signedIn && request.nextUrl.pathname === "/") {
+  // Signed-in students and admins who open the link land on their dashboard instead of the marketing page.
+  // Someone already on the site who asks for the website (the button in the dashboard) gets to see it.
+  if (signedIn && request.nextUrl.pathname === "/" && !fromOurPages(request)) {
     const redirect = NextResponse.redirect(new URL("/dashboard", request.url));
     response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));   // keep any refreshed session cookie
     return redirect;
   }
   return response;
+}
+
+// True when the request was made by a page of this site: the browser says so, or (older ones) the referrer does.
+function fromOurPages(request) {
+  const site = request.headers.get("sec-fetch-site");
+  if (site) return site === "same-origin";
+  return (request.headers.get("referer") || "").startsWith(`${request.nextUrl.origin}/`);
 }
 
 export const config = {
