@@ -1,0 +1,9 @@
+/* The notice filters stay on one line. The boxes narrow first; on a very narrow window the row scrolls sideways. */
+.dash .filters[aria-label="Filter notices"] { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.dash .filters[aria-label="Filter notices"]::-webkit-scrollbar { display: none; }
+.dash .filters[aria-label="Filter notices"] > * { flex: none; white-space: nowrap; }
+.dash .filters[aria-label="Filter notices"] > .sel { flex: 0 1 160px; min-width: 104px; }
+.dash .filters[aria-label="Filter notices"] > .sel.f-year { flex-basis: 115px; min-width: 92px; }
+.dash .filters[aria-label="Filter notices"] > .sel.f-club { flex-basis: 220px; }
+.dash .filters[aria-label="Filter notices"] .sel > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.dash .filters[aria-label="Filter notices"] .sel select { width: 100%; min-width: 0; text-overflow: ellipsis; }
