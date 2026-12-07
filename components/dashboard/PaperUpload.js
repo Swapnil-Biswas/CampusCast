@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowUp, CircleCheck, CloudUpload, FileText, LoaderCircle, TriangleAlert, X } from "lucide-react";
+import { ArrowDown, ArrowUp, CircleCheck, CloudUpload, FileText, LoaderCircle, Sparkles, TriangleAlert, X } from "lucide-react";
 import { browserClient } from "../../lib/supabase/client";
 import { submitUpload } from "../../app/dashboard/notes/actions";
 import { EXAMS, FIRST_YEAR, MAX_PHOTOS, MAX_UPLOAD_BYTES, OFFICE_MIME, SEMESTERS, cleanCourseCode, cleanCourseName } from "../../lib/papers/constants";
@@ -173,7 +173,14 @@ export default function PaperUpload({ userId, departments, known, start, aiReady
   if (phase !== "details") {
     const busy = phase !== "pick";
     return (
-      <section className="exam-up" aria-label="Choose a file">
+      <section className="exam-up opp-panel oppr" aria-label="Choose a file">
+        <div className="oppr-head">
+          <span className="oppr-badge" aria-hidden="true"><Sparkles size={20} /></span>
+          <div>
+            <h2>Share a paper or your notes</h2>
+            <p>AI reads the subject, semester and exam from the file. You check the details, then share.</p>
+          </div>
+        </div>
         {error && <p className="form-msg err" role="alert">{error}</p>}
         {busy ? (
           <div className="dz-card" role="status">
@@ -183,12 +190,17 @@ export default function PaperUpload({ userId, departments, known, start, aiReady
           </div>
         ) : (
           <>
-            <label className={`drop${over ? " over" : ""}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files); }}>
-              <CloudUpload size={34} aria-hidden="true" />
-              <b>{photos.length ? "Add more pages" : "Drop your file or photos here"}</b>
-              <span>or <u>browse files</u> · PDF, Word, PowerPoint, or photos of each page · up to {fmtSize(MAX_UPLOAD_BYTES)}</span>
-              <input type="file" multiple accept=".pdf,.docx,.pptx,image/jpeg,image/png,image/webp" onChange={(e) => { pick(e.target.files); e.target.value = ""; }} />
-            </label>
+            <div className="oppr-card">
+              <span className="oppr-step">{photos.length ? "Add more pages" : "Upload the file or photos"}</span>
+              <label className={`oppr-drop${over ? " over" : ""}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files); }}>
+                <input type="file" multiple aria-label="File or photos to share" accept=".pdf,.docx,.pptx,image/jpeg,image/png,image/webp" onChange={(e) => { pick(e.target.files); e.target.value = ""; }} />
+                <span className="oppr-empty">
+                  <CloudUpload size={26} aria-hidden="true" />
+                  <span><b>Click to choose</b> or drop {photos.length ? "more page photos" : "a file or page photos"} here</span>
+                  <small>PDF, Word, PowerPoint, or a photo of each page · up to {fmtSize(MAX_UPLOAD_BYTES)}</small>
+                </span>
+              </label>
+            </div>
             {photos.length > 0 && (
               <div className="dz-card">
                 <b>{photos.length} page{photos.length === 1 ? "" : "s"}, in this order</b>

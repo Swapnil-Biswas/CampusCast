@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { CircleCheck, CloudUpload, FileText, Image as ImageIcon, LoaderCircle, Plus, RotateCw, TriangleAlert, X } from "lucide-react";
+import { CircleCheck, CloudUpload, FileText, Image as ImageIcon, LoaderCircle, Plus, RotateCw, Sparkles, TriangleAlert, X } from "lucide-react";
 import { browserClient } from "../../lib/supabase/client";
 import { checkHackathonDuplicate, createBlankHackathon, registerHackathonUpload, retryHackathonExtraction } from "../../app/dashboard/hackathons/manage/actions";
 import { MAX_PDF_BYTES, STALE_PROCESSING_MS } from "../../lib/exams/constants";
@@ -130,30 +130,52 @@ export default function HackathonUploader({ userId, clubs, isAdmin, aiReady }) {
   );
 
   return (
-    <section className="exam-up" aria-label="Upload a hackathon poster">
+    <section className="exam-up opp-panel oppr" aria-label="Upload a hackathon poster">
+      <div className="oppr-head">
+        <span className="oppr-badge" aria-hidden="true"><Sparkles size={20} /></span>
+        <div>
+          <h2>Read a hackathon poster</h2>
+          <p>AI reads the poster and fills in the details as a draft. You check it, then publish.</p>
+        </div>
+      </div>
+
       {!aiReady && (
         <p className="form-msg err" role="status">AI reading is not switched on for this server yet (<code>GEMINI_API_KEY</code> or <code>GROQ_API_KEY</code> is missing). You can still upload a poster and fill the details in by hand.</p>
       )}
 
       {!file && (
-        <>
-          <label
-            className={`drop${over ? " over" : ""}`}
-            onDragOver={(e) => { e.preventDefault(); setOver(true); }}
-            onDragLeave={() => setOver(false)}
-            onDrop={(e) => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files?.[0]); }}
-          >
-            <CloudUpload size={34} aria-hidden="true" />
-            <b>Drop a hackathon poster or brochure here</b>
-            <span>or <u>browse files</u> · PDF, or a JPG / PNG / WebP photo (a WhatsApp poster works) · up to {fmtSize(MAX_PDF_BYTES)}</span>
-            <input ref={inputRef} type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" onChange={(e) => pick(e.target.files?.[0])} />
-          </label>
-          <div className="dz-actions">
-            <button type="button" className="btn-s" onClick={blank}><Plus size={14} /> Or start with an empty form</button>
-            {clubs.length > 1 || isAdmin ? <span className="inline-msg">Club: </span> : null}
-            {(clubs.length > 1 || isAdmin) && <select value={clubId} onChange={(e) => setClubId(e.target.value)} aria-label="Club for the empty form">{isAdmin && <option value="">{OUT_OF_COLLEGE}</option>}{!isAdmin && <option value="">Choose your club</option>}{clubs.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>}
+        <div className="oppr-grid">
+          <div className="oppr-card">
+            <span className="oppr-step">1 · Upload the poster</span>
+            <label
+              className={`oppr-drop${over ? " over" : ""}`}
+              onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+              onDragLeave={() => setOver(false)}
+              onDrop={(e) => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files?.[0]); }}
+            >
+              <input ref={inputRef} type="file" aria-label="Hackathon poster or brochure" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" onChange={(e) => pick(e.target.files?.[0])} />
+              <span className="oppr-empty">
+                <CloudUpload size={26} aria-hidden="true" />
+                <span><b>Click to choose</b> or drop a poster here</span>
+                <small>PDF, JPG, PNG or WebP (a WhatsApp photo works) · up to {fmtSize(MAX_PDF_BYTES)}</small>
+              </span>
+            </label>
           </div>
-        </>
+
+          <div className="oppr-card">
+            <span className="oppr-step">2 · Or start with an empty form</span>
+            {(clubs.length > 1 || isAdmin) && (
+              <label className="oppr-select">
+                <span>Club</span>
+                <select value={clubId} onChange={(e) => setClubId(e.target.value)} aria-label="Club for the empty form">{isAdmin && <option value="">{OUT_OF_COLLEGE}</option>}{!isAdmin && <option value="">Choose your club</option>}{clubs.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+              </label>
+            )}
+            <small className="oppr-hint">No poster? Fill in the hackathon details yourself.</small>
+            <div className="oppr-actions">
+              <button type="button" className="btn-s clay" onClick={blank}><Plus size={14} /> Start an empty form</button>
+            </div>
+          </div>
+        </div>
       )}
 
       {file && (
