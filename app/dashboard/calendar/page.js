@@ -13,6 +13,19 @@ const dayKey = (d) => new Date(d).toLocaleDateString("en-IN", { weekday: "long",
 const time = (d) => new Date(d).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 const dayNum = (d) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", timeZone: "Asia/Kolkata" });
 const monthShort = (d) => new Date(d).toLocaleDateString("en-IN", { month: "short", timeZone: "Asia/Kolkata" });
+// Tea and lunch breaks, shown between the classes they fall between.
+const BREAKS = [["10:20", "10:40", "Tea break"], ["12:30", "13:25", "Lunch break"]];
+function withBreaks(classes) {
+  const out = [];
+  const shown = new Set();
+  for (const c of classes) {
+    for (const [from, to, label] of BREAKS) {
+      if (!shown.has(label) && c.start_time >= to) { out.push({ key: label, break: true, label, time: `${from}–${to}` }); shown.add(label); }
+    }
+    out.push({ ...c, key: c.start_time + c.subject_name });
+  }
+  return out;
+}
 const TYPES = [["", "All types"], ["exam", "Exams"], ["workshop", "Workshops"], ["hackathon", "Hackathons"], ["event", "Events"], ["mentor", "Mentoring"], ["notice", "Notices"]];
 
 export default async function Calendar({ searchParams }) {
@@ -71,7 +84,7 @@ export default async function Calendar({ searchParams }) {
             <div key={g.section} style={{ marginBottom: 12 }}>
               <h3 style={{ fontSize: 15, margin: "8px 0 4px" }}>Section {g.section}{g.section === me?.section ? " (yours)" : ""}</h3>
               {g.classes.length === 0 ? <p className="audience">No classes for this section today.</p> : (
-                <ul className="today-list">{g.classes.map((c) => (
+                <ul className="today-list">{withBreaks(g.classes).map((c) => c.break ? (<li key={c.key} className="audience" style={{ padding: "4px 10px" }}>{c.label} · {c.time}</li>) : (
                   <li key={c.start_time + c.subject_name}><div className="today-row"><b>{c.subject_name}</b><small>{c.start_time.slice(0, 5)}–{c.end_time.slice(0, 5)}</small></div></li>
                 ))}</ul>
               )}
