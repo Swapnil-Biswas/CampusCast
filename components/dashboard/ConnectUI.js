@@ -38,7 +38,7 @@ export function OwnPostControls({ id, status }) {
 }
 
 // A request on one of my posts, or one I sent. Contact details appear only once the author accepted.
-export function RequestRow({ r, title, incoming, person }) {
+export function RequestRow({ r, title, incoming, person, avatar }) {
   const { msg, pending, act } = useAct();
   const [contact, setContact] = useState(null);
   const reveal = () => act(() => connectContact(r.id), (res) => setContact(res.contact));
@@ -46,7 +46,7 @@ export function RequestRow({ r, title, incoming, person }) {
     <article className="notice" style={{ "--u": r.status === "accepted" ? "#7fb48a" : r.status === "declined" ? "#bbb" : "#f3b63f" }}>
       <div className="notice-top"><span className="pill soft" style={{ "--c": r.status === "accepted" ? "#7fb48a" : "#f3b63f" }}>{r.status}</span><span className="when">{incoming ? "Wants to join" : "You asked to join"}</span></div>
       <h3 className="notice-title">{title}</h3>
-      <p className="audience">{incoming ? "From" : "To"} {person?.full_name || "a student"}{person?.branch ? ` · Year ${person.year}` : ""}</p>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "4px 0 8px" }}>{avatar}<p className="audience" style={{ margin: 0 }}>{incoming ? "From" : "To"} {person?.full_name || "a student"}{person?.branch ? ` · Year ${person.year}` : ""}</p></div>
       <p>“{r.message}”</p>
       <div className="notice-actions">
         {incoming && r.status === "pending" && <>

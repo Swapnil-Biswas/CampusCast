@@ -301,6 +301,8 @@ Fourth-year students mentor first, second and third years for free. The database
 
 **Test:** `supabase/tests/stage18.mjs`. Offline: `npm run test:chat-db`.
 
+**Reports and digest:** run `supabase/dashboard-26-chat-fixes.sql` after dashboard-5, -18 and -24 (safe to re-run; run it again if dashboard-4, -5, -15 or -24 is re-run). Admins can then read and remove reported chat messages, and chat notices stay out of the daily digest email. Test: `npm run test:chat-fixes-db`.
+
 ## Notes and question papers
 
 Students share old question papers and class notes. Juniors pick a department, semester, exam (IA 1, IA 2, IA 3, Final) and course.
