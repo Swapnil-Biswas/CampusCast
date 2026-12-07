@@ -83,13 +83,6 @@ export default async function Notes({ searchParams }) {
         <div><h1>Notes &amp; previous papers</h1><p>Old question papers and notes shared by seniors. Pick your year, semester, exam and course.</p></div>
         <Link className="btn" href={uploadHref}><Upload size={16} /> Upload {tab === "notes" ? "notes" : "a paper"}</Link>
       </div>
-      {tab !== "mine" && yr && DRIVE_FOLDERS[yr]?.url && (
-        <section className="banner" aria-label="Google Drive folder" style={{ marginBottom: 16 }}>
-          <h2>{DRIVE_FOLDERS[yr].label}</h2>
-          <p className="audience">Some notes for this year are kept in a shared Google Drive folder.</p>
-          <a className="btn" href={DRIVE_FOLDERS[yr].url} target="_blank" rel="noopener noreferrer">Open the Drive folder</a>
-        </section>
-      )}
 
       <Tabs tabs={TABS} current={tab} base="/dashboard/notes" />
 
@@ -127,6 +120,15 @@ export default async function Notes({ searchParams }) {
             <FilterSelect label="Course" value={courses.has(course) ? course : ""} options={[{ value: "", label: courseList.length ? `All courses (${inChoice.length})` : "No courses yet", href: href({ course: "" }) }, ...courseList.map((c) => ({ value: c.key, label: `${c.key}${c.name ? ` · ${c.name}` : ""} (${c.count})`, href: href({ course: c.key }) }))]} />
             {filtered ? <Link className="link-btn" href={href({ sem: "", exam: "", course: "" })}>Clear</Link> : null}
           </div>
+        </section>
+
+      )}
+
+      {tab !== "mine" && yr && DRIVE_FOLDERS[yr]?.url && (
+        <section className="banner" aria-label="Google Drive folder" style={{ marginBottom: 16 }}>
+          <h2>{DRIVE_FOLDERS[yr].label}</h2>
+          <p className="audience">Some notes for this year are kept in a shared Google Drive folder.</p>
+          <a className="btn" href={DRIVE_FOLDERS[yr].url} target="_blank" rel="noopener noreferrer">Open the Drive folder</a>
         </section>
       )}
 
