@@ -1,12 +1,27 @@
+<div align="center">
+
+<img src="docs/images/icon.png" alt="CampusCast logo" width="100" height="100">
+
 # CampusCast
 
-**Smart campus announcements: one feed, filtered for you.**
+**Publish a notice once. Reach the right students. Never miss what matters.**
+
+[Live site](https://www.campuscast.space) · [How it works](#how-it-works) · [Features](#features) · [API](#api-reference) · [Run it locally](#getting-started) · [License](#license)
+
+<p>
+  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white&labelColor=555555">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-087ea4?style=flat-square&logo=react&logoColor=white&labelColor=555555">
+  <img alt="Supabase: Postgres with row-level security" src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-2f8f66?style=flat-square&logo=supabase&logoColor=white&labelColor=555555">
+  <img alt="Hosted on Vercel" src="https://img.shields.io/badge/Vercel-deployed-000000?style=flat-square&logo=vercel&logoColor=white&labelColor=555555">
+  <img alt="AI: optional document reading" src="https://img.shields.io/badge/AI-document%20reading-b7791f?style=flat-square&labelColor=555555">
+  <img alt="License: proprietary" src="https://img.shields.io/badge/license-proprietary-d9483b?style=flat-square&labelColor=555555">
+</p>
+
+<img src="docs/images/landing-hero.jpg" alt="CampusCast landing page" width="100%">
+
+</div>
 
 Students miss updates because they are scattered across WhatsApp groups, notice boards and email. CampusCast puts every announcement in one place, filtered by **department, year, club and urgency**, together with the student tools that usually live in separate chats. Built for BMS Institute of Technology and Management.
-
-**Live:** [campuscast.space](https://www.campuscast.space)
-
-![CampusCast landing page](docs/images/landing-hero.jpg)
 
 ## Contents
 
@@ -22,6 +37,7 @@ Students miss updates because they are scattered across WhatsApp groups, notice 
 - [Environment variables](#environment-variables)
 - [Testing](#testing)
 - [Project structure](#project-structure)
+- [License](#license)
 
 Detailed behaviour of each section, with its rules, setup and limits, is in the **[feature guide](docs/features.md)**.
 
@@ -415,6 +431,8 @@ docs/                                      feature guide and screenshots
 proxy.js                                   session refresh and home redirect
 ```
 
-## Credits
+## License
 
-Third-party work, fonts and libraries are listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+**Proprietary. All rights reserved.** Copyright © 2026 Swapnil Biswas and the CampusCast contributors. The code is public so it can be read; copying, changing, redistributing or hosting it needs written permission. See [LICENSE](LICENSE).
+
+Libraries and fonts keep their own licenses, listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
