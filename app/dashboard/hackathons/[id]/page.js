@@ -5,6 +5,7 @@ import { getPublisher } from "../../../../lib/dash/ctx";
 import { isUuid } from "../../../../lib/hackathons/validate";
 import { fmtDateTime, fmtRange, formatRupees, hackathonPhase, telLink, waLink } from "../../../../lib/hackathons/status";
 import { organiserLine } from "../../../../lib/hackathons/organiser";
+import { registrationClock, SOURCE_NAMES, stillListed } from "../../../../lib/hackathons/finder";
 import { CAMPUS, directionsUrl, formatKm, osmDirectionsUrl, osmEmbedUrl, placeUrl, routeSummary } from "../../../../lib/hackathons/geo";
 import Countdown from "../../../../components/dashboard/Countdown";
 import ScheduleTimeline from "../../../../components/dashboard/ScheduleTimeline";
@@ -33,7 +34,9 @@ export default async function HackathonDetail({ params }) {
   if (h.status === "draft" && !canManage) notFound();
 
   const nowMs = Date.now();
+  if (!canManage && !stillListed(h, nowMs)) notFound();   // hidden 24 hours after registration closed (kept in the database)
   const p = hackathonPhase(h, nowMs);
+  const clock = registrationClock(h, nowMs);
   const interested = (counts || []).find((c) => c.hackathon_id === h.id)?.interested || 0;
   const on = (mine || []).some((m) => m.hackathon_id === h.id);
   const docs = [...(h.docs || [])].sort((a, b) => a.created_at.localeCompare(b.created_at));
@@ -59,7 +62,8 @@ export default async function HackathonDetail({ params }) {
       {h.status === "cancelled" && <p className="form-msg err" role="status">This hackathon was cancelled by the organisers.</p>}
 
       <section className="hk-hero">
-        {poster && <a className="hk-poster" href={`/api/hackathons/file/${poster.id}`} target="_blank" rel="noopener noreferrer" aria-label="Open the poster"><img src={`/api/hackathons/file/${poster.id}`} alt={`Poster of ${h.title}`} /></a>}
+        {poster ? <a className="hk-poster" href={`/api/hackathons/file/${poster.id}`} target="_blank" rel="noopener noreferrer" aria-label="Open the poster"><img src={`/api/hackathons/file/${poster.id}`} alt={`Poster of ${h.title}`} /></a>
+          : h.details?.finder?.image && <a className="hk-poster" href={h.source_url || h.details.finder.image} target="_blank" rel="noopener noreferrer" aria-label="Open the listing"><img src={h.details.finder.image} alt={`Banner of ${h.title}`} referrerPolicy="no-referrer" /></a>}
         <div className="hk-hero-main">
           <div className="notice-top">
             <span className="pill soft hk-phase" style={{ "--c": PHASE_COLOR[p.key] }}>{p.label}</span>
@@ -71,8 +75,14 @@ export default async function HackathonDetail({ params }) {
           {h.tagline && <p className="hk-tagline">{h.tagline}</p>}
           {organizer && <p className="audience">Organised by {organizer}{!h.club_id && " (another college or organisation)"}</p>}
 
-          {p.target && <Countdown target={p.target.at} label={p.target.label} tone={p.key} detail={fmtDateTime(new Date(p.target.at).toISOString())} />}
-          {!p.target && p.key === "live" && <p className="form-msg" role="status">It is happening right now.</p>}
+          {clock && <Countdown target={clock.at} label={clock.label} tone={clock.tone} detail={fmtDateTime(new Date(clock.at).toISOString())} />}
+          {p.key === "live" && <p className="form-msg" role="status">It is happening right now.</p>}
+          {h.source && (
+            <p className="hk-src">
+              <span>Every detail here is taken from the official <b>{SOURCE_NAMES[h.source]}</b> listing{h.details?.finder?.filledAt ? `, read on ${fmtDateTime(h.details.finder.filledAt)}` : ""}, and was checked by a CampusCast admin before publishing.</span>
+              {h.source_url && <a href={h.source_url} target="_blank" rel="noopener noreferrer">Open the listing <ExternalLink size={13} /></a>}
+            </p>
+          )}
 
           <div className="notice-actions">
             <InterestButton id={h.id} on={on} count={interested} hackathon />

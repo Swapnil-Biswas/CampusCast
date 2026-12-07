@@ -39,7 +39,7 @@ export default async function EditHackathon({ params }) {
         key={ex?.appliedAt || "manual"}
         applyError={latest?.field_meta?._applyError || ""}
         h={h}
-        meta={latest?.field_meta || {}}
+        meta={latest?.field_meta || h.details?.finder?.fieldMeta || {}}
         warnings={ex?.warnings || []}
         autofilled={Boolean(ex?.autofilled)}
         poster={doc && { url, filename: doc.original_filename, mime: doc.mime_type }}
