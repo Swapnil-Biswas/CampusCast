@@ -47,10 +47,10 @@ export function ThreadList({ threads, currentId }) {
 }
 
 // One open conversation. New messages arrive live, and the form sends a text message.
-export function DirectChat({ threadId, me, otherName, initial: first }) {
+export function DirectChat({ threadId, me, otherName, initial: first, draft = "" }) {
   const [msgs, setMsgs] = useState(first);
   const [more, setMore] = useState(first.length >= HISTORY_PAGE);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(draft);
   const [err, setErr] = useState("");
   const [pending, setPending] = useState(false);
   const end = useRef(null);

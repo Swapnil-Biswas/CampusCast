@@ -8,22 +8,16 @@ import { createFoundItem, deleteFoundItem, setFoundStatus } from "../../app/dash
 import { timeAgo } from "../../lib/dash/meta";
 import { checkPhoto, FOUND_KINDS, PHOTO_BUCKET, photoPathFor } from "../../lib/found/validate";
 import { useAct } from "./Common";
+import ShopCard from "./ShopCard";
 
-const COLOR = { lost: "#e8603c", found: "#8ec5d6" };
+const COLOR = { lost: "#f4a08a", found: "#a9d6e3" };
 
-// One post on the board or the home page: the photo, what it is, and where and when (the poster's words).
+// One post on the board or the home page, as a shop tile.
 export function FoundCard({ item, url }) {
   return (
-    <Link className="notice" href={`/dashboard/found/${item.id}`} style={{ "--u": COLOR[item.kind], textDecoration: "none", color: "inherit" }}>
-      {url && <img src={url} alt={item.name} loading="lazy" style={{ width: "100%", maxHeight: 220, objectFit: "cover", borderRadius: 10, marginBottom: 8 }} />}
-      <div className="notice-top">
-        <span className="pill soft" style={{ "--c": COLOR[item.kind] }}>{FOUND_KINDS[item.kind]}</span>
-        {item.status === "returned" && <span className="pill soft" style={{ "--c": "#d9c8a8" }}>Returned</span>}
-        <span className="when">{timeAgo(item.created_at)}</span>
-      </div>
-      <h3 className="notice-title">{item.name}</h3>
-      <p>{item.details.length > 140 ? `${item.details.slice(0, 140)}…` : item.details}</p>
-    </Link>
+    <ShopCard href={`/dashboard/found/${item.id}`} image={url} alt={item.name} dim={item.status === "returned"}
+      badge={item.status === "returned" ? "Returned" : FOUND_KINDS[item.kind]} tone={item.status === "returned" ? "#d9c8a8" : COLOR[item.kind]}
+      title={item.name} meta={`${item.details.length > 60 ? `${item.details.slice(0, 60)}…` : item.details} · ${timeAgo(item.created_at)}`} />
   );
 }
 
@@ -36,7 +30,7 @@ export function RecentFound({ items }) {
         <h2 style={{ fontFamily: "var(--font-d)" }}>Recent lost and found</h2>
         <Link href="/dashboard/found">See all</Link>
       </div>
-      <div className="feed">{items.map((i) => <FoundCard key={i.id} item={i} url={i.url} />)}</div>
+      <div className="shop-grid">{items.map((i) => <FoundCard key={i.id} item={i} url={i.url} />)}</div>
     </section>
   );
 }
