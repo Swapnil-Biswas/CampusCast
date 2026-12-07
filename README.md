@@ -45,15 +45,67 @@ Detailed behaviour of each section, with its rules, setup and limits, is in the 
 
 The dashboard pictures use made-up sample data.
 
-| Home feed | CampusXchange |
-| --- | --- |
-| ![Dashboard home feed](docs/images/dashboard-home.jpg) | ![CampusXchange listings](docs/images/campusxchange.jpg) |
-| **Features** | **Urgency system** |
-| ![Landing page features](docs/images/landing-features.jpg) | ![Urgency levels](docs/images/landing-urgency.jpg) |
-| **Sign in** | **Footer** |
-| ![Sign in page](docs/images/sign-in.jpg) | ![Campus skyline footer](docs/images/landing-footer.jpg) |
+### Home feed
 
-<p align="center"><img src="docs/images/dashboard-phone.jpg" alt="Dashboard on a phone" width="300"></p>
+The first thing a student sees after signing in: only the notices meant for their department, year and clubs, with the most urgent on top.
+
+- Each card shows its urgency, category, audience and deadline.
+- **I have seen this** acknowledges a Now notice; **Save**, **Remind me** and **Mark read** work on the card itself.
+- The right side shows today's classes and what is coming up.
+- **Edit layout** lets each student arrange the board their own way.
+
+<p align="center"><img src="docs/images/dashboard-home.jpg" alt="Dashboard home feed" width="850"></p>
+
+<br>
+
+### CampusXchange
+
+A buy and sell board for students on campus: textbooks, cycles, lamps, calculators and more.
+
+- Every listing shows its price, category and condition.
+- Opening an item starts a chat with the seller, so no phone numbers are shared in public groups.
+
+<p align="center"><img src="docs/images/campusxchange.jpg" alt="CampusXchange listings" width="850"></p>
+
+<br>
+
+### On a phone
+
+The same dashboard fits a phone screen. A bar at the bottom reaches Home, Calendar, Connect, Notes and Saved with one thumb, and the menu holds everything else.
+
+<p align="center"><img src="docs/images/dashboard-phone.jpg" alt="Dashboard on a phone" width="320"></p>
+
+<br>
+
+### Sections at a glance
+
+The website introduces each part of campus life that CampusCast brings together, from hackathons and department circulars to examinations, workshops and teammates, all with one login and one notification system.
+
+<p align="center"><img src="docs/images/landing-features.jpg" alt="Landing page features" width="850"></p>
+
+<br>
+
+### Urgency system
+
+Urgency decides how loudly CampusCast notifies. **Now** and **Today** notices are sent at once; **Soon** and **FYI** wait in the feed and the daily digest. A phone that only buzzes for important things can be trusted.
+
+<p align="center"><img src="docs/images/landing-urgency.jpg" alt="Urgency levels" width="850"></p>
+
+<br>
+
+### Sign in
+
+Accounts need a college email address, and a student ID is checked before campus content opens. A forgotten password is reset with a code sent by email.
+
+<p align="center"><img src="docs/images/sign-in.jpg" alt="Sign in page" width="850"></p>
+
+<br>
+
+### Footer
+
+The website ends on a campus skyline, with a quick sign-up box, links to each section, and **Contact us** to email the team.
+
+<p align="center"><img src="docs/images/landing-footer.jpg" alt="Campus skyline footer" width="850"></p>
 
 ## Features
 
