@@ -11,6 +11,8 @@ import NoticeCard from "../../components/dashboard/NoticeCard";
 import HomeModuleList from "../../components/dashboard/HomeModuleList";
 import TodayStrip from "../../components/dashboard/TodayStrip";
 import { loadToday } from "../../lib/dash/today";
+import HomeWidgets from "./HomeWidgets";
+import "./board.css";
 
 export const metadata = { title: "Home feed" };
 
@@ -58,6 +60,8 @@ export default async function Home({ searchParams }) {
   const shown = examMode ? (exams.data || []).length : moduleMode ? mod.items.length : count ?? list.length;
   const filtered = Object.entries(f).some(([k, v]) => k !== "open" && v);
   const noun = HEADINGS[cat] || "notice";
+  // With nothing chosen the home page is the student's own board. A filter, a search or a link to one notice shows the list.
+  const boardMode = !filtered && !f.open;
 
   return (
     <>
@@ -74,13 +78,15 @@ export default async function Home({ searchParams }) {
 
       <Suspense fallback={null}><FeedFilters clubs={clubs || []} categories={HOME_CATEGORIES} /></Suspense>
 
-      <TodayStrip today={todayInfo.today} items={todayInfo.items} next={todayInfo.next} />
+      {!boardMode && <TodayStrip today={todayInfo.today} items={todayInfo.items} next={todayInfo.next} />}
 
       {error && <p className="form-msg err" role="alert">Could not load notices: {error.message}</p>}
       {examMode && exams.error && <p className="form-msg err" role="alert">Could not load examination notices: {exams.error.message}</p>}
       {moduleMode && mod.error && <p className="form-msg err" role="alert">Could not load {noun.toLowerCase()}: {mod.error.message}</p>}
 
-      {examMode ? (
+      {boardMode ? (
+        <HomeWidgets supabase={supabase} user={user} notices={list} openId={f.open} todayInfo={todayInfo} />
+      ) : examMode ? (
         (exams.data || []).length === 0 ? (
           <div className="empty"><h2>No examination notices right now</h2><p>Timetables and exam notices for your department appear here once they are published.</p></div>
         ) : (
