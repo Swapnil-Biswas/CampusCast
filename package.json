@@ -20,6 +20,7 @@
     "test:internships": "node --test \"tests/internships/*.test.mjs\"",
     "test:mentorship-db": "node supabase/tests/runtest.mjs supabase/tests/stage15.mjs dashboard-15-mentorship.sql",
     "test:mentor-listing-db": "node supabase/tests/runtest.mjs supabase/tests/stage19.mjs dashboard-15-mentorship.sql dashboard-19-mentor-listing.sql dashboard-20-mentor-from-profile.sql dashboard-21-college-email-formats.sql",
+    "test:chat-fixes-db": "node supabase/tests/runtest.mjs supabase/tests/stage26.mjs dashboard-5-alerts.sql dashboard-15-mentorship.sql dashboard-18-chat.sql dashboard-22-message-alerts.sql dashboard-23-message-settings.sql dashboard-24-found-and-lost.sql dashboard-26-chat-fixes.sql",
     "test:chat-db": "node supabase/tests/runtest.mjs supabase/tests/stage18.mjs dashboard-15-mentorship.sql dashboard-18-chat.sql",
     "test:message-alerts-db": "node supabase/tests/runtest.mjs supabase/tests/stage22.mjs dashboard-15-mentorship.sql dashboard-18-chat.sql dashboard-22-message-alerts.sql dashboard-23-message-settings.sql",
     "test:found": "node --test \"tests/found/*.test.mjs\"",
