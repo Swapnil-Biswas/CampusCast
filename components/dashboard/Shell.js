@@ -27,7 +27,6 @@ export default function Shell({ user, unread, children }) {
     <div className="dash">
       <aside className={"dash-side" + (open ? " open" : "")} aria-label="Dashboard navigation">
         <Link href="/" className="dash-brand"><img src="/logo.png" alt="" width="36" height="36" className="brand-mark" />Campus<i>Cast</i></Link>
-        <button className="icon-btn dash-close" aria-label="Close menu" onClick={() => setOpen(false)}><X size={20} /></button>
         <nav>
           {groups.map((g) => (
             <div className="nav-group" key={g.group}>
