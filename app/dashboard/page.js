@@ -9,6 +9,8 @@ import { loadModuleItems } from "../../lib/dash/homeItems";
 import FeedFilters from "../../components/dashboard/FeedFilters";
 import NoticeCard from "../../components/dashboard/NoticeCard";
 import HomeModuleList from "../../components/dashboard/HomeModuleList";
+import TodayStrip from "../../components/dashboard/TodayStrip";
+import { loadToday } from "../../lib/dash/today";
 
 export const metadata = { title: "Home feed" };
 
@@ -22,13 +24,14 @@ export default async function Home({ searchParams }) {
   const moduleMode = MODULE_KEYS.includes(cat);
 
   // Each choice loads only its own items. "All" and "Department" use the announcements feed.
-  const [feed, { data: clubs }, exams, mod] = await Promise.all([
+  const [feed, { data: clubs }, exams, mod, todayInfo] = await Promise.all([
     examMode || moduleMode ? Promise.resolve({ list: [] }) : loadFeed(supabase, user, f),
     supabase.from("clubs").select("id,name").order("name"),
     examMode
       ? supabase.from("exam_notices").select("id, title, category, special_kind, academic_year, published_at").eq("status", "published").order("published_at", { ascending: false }).limit(60)
       : Promise.resolve({ data: [] }),
     moduleMode ? loadModuleItems(supabase, cat) : Promise.resolve({ items: [] }),
+    loadToday(supabase, profile),
   ]);
   const { list, count, total, error } = feed;
 
@@ -70,6 +73,8 @@ export default async function Home({ searchParams }) {
       </div>
 
       <Suspense fallback={null}><FeedFilters clubs={clubs || []} categories={HOME_CATEGORIES} /></Suspense>
+
+      <TodayStrip today={todayInfo.today} items={todayInfo.items} next={todayInfo.next} />
 
       {error && <p className="form-msg err" role="alert">Could not load notices: {error.message}</p>}
       {examMode && exams.error && <p className="form-msg err" role="alert">Could not load examination notices: {exams.error.message}</p>}

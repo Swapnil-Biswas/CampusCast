@@ -1,0 +1,131 @@
+section,day,start_time,end_time,subject_code,subject_name
+A,Mon,08:30,09:25,1BAI302,Artificial Intelligence
+A,Mon,09:25,10:20,1BAI305,Data Structures and Algorithms
+A,Mon,10:40,11:35,1BMATAI301,Probability and Statistics for ML
+A,Mon,11:35,12:30,1BAI303,Object Oriented Programming using Java
+A,Mon,13:25,15:15,,DSA Lab A1 / AI Lab A2
+A,Tue,08:30,09:25,1BAI305,Data Structures and Algorithms
+A,Tue,09:25,10:20,1BAI304,Digital Logic and Computer Organisation
+A,Tue,10:40,11:35,1BMATAI301,Probability and Statistics for ML
+A,Tue,11:35,12:30,1BAI302,Artificial Intelligence
+A,Tue,13:25,14:20,1BAI303,Object Oriented Programming using Java (Tutorial)
+A,Wed,08:30,10:20,,DSA Lab A2 / AI Lab A1
+A,Wed,10:40,11:35,1BAI303,Object Oriented Programming using Java
+A,Wed,11:35,12:30,1BMATAI301,Probability and Statistics for ML
+A,Thu,08:30,09:25,1BAI304,Digital Logic and Computer Organisation
+A,Thu,09:25,10:20,1BAI302,Artificial Intelligence
+A,Thu,10:40,11:35,1BMATAI301,Probability and Statistics for ML
+A,Thu,11:35,12:30,1BAI303,Object Oriented Programming using Java (Tutorial)
+A,Thu,13:25,14:20,1BAI305,Data Structures and Algorithms
+A,Fri,08:30,09:25,1BAI303,Object Oriented Programming using Java
+A,Fri,09:25,10:20,1BMATAI301,Probability and Statistics for ML (Tutorial)
+A,Fri,10:40,11:35,1BAI304,Digital Logic and Computer Organisation
+A,Fri,13:25,15:15,1BMATDIP310,Additional Mathematics I
+B,Mon,08:30,09:25,1BAI305,Data Structures and Algorithms
+B,Mon,09:25,10:20,1BAI303,Object Oriented Programming using Java
+B,Mon,10:40,11:35,1BAI302,Artificial Intelligence
+B,Mon,11:35,12:30,1BAI304,Digital Logic and Computer Organisation
+B,Mon,13:25,14:20,1BMATAI301,Probability and Statistics for ML
+B,Tue,08:30,09:25,1BAI304,Digital Logic and Computer Organisation
+B,Tue,09:25,10:20,1BAI305,Data Structures and Algorithms
+B,Tue,10:40,11:35,1BAI303,Object Oriented Programming using Java
+B,Tue,11:35,12:30,1BMATAI301,Probability and Statistics for ML
+B,Wed,08:30,09:25,1BAI302,Artificial Intelligence
+B,Wed,09:25,10:20,1BMATAI301,Probability and Statistics for ML
+B,Wed,10:40,11:35,1BAI305,Data Structures and Algorithms
+B,Wed,11:35,12:30,1BAI304,Digital Logic and Computer Organisation
+B,Thu,08:30,09:25,1BAI303,Object Oriented Programming using Java
+B,Thu,09:25,10:20,1BAI302,Artificial Intelligence
+B,Thu,10:40,11:35,1BMATAI301,Probability and Statistics for ML
+B,Thu,11:35,12:30,1BAI303,Object Oriented Programming using Java (Tutorial)
+B,Thu,13:25,15:15,,DSA Lab B1 / AI Lab B2
+B,Fri,08:30,10:20,,DSA Lab B2 / AI Lab B1
+B,Fri,10:40,11:35,1BAI303,Object Oriented Programming using Java (Tutorial)
+B,Fri,11:35,12:30,1BMATAI301,Probability and Statistics for ML (Tutorial)
+B,Fri,13:25,15:15,1BMATDIP310,Additional Mathematics I
+C,Mon,08:30,09:25,1BAI305,Data Structures and Algorithms
+C,Mon,09:25,10:20,1BAI304,Digital Logic and Computer Organisation
+C,Mon,10:40,11:35,1BMATAI301,Probability and Statistics for ML
+C,Mon,11:35,12:30,1BAI302,Artificial Intelligence
+C,Mon,13:25,14:20,1BAI303,Object Oriented Programming using Java
+C,Mon,14:20,15:15,1BAI303,Object Oriented Programming using Java (Tutorial)
+C,Tue,08:30,10:20,,DSA Lab C1 / AI Lab C2
+C,Tue,10:40,11:35,1BMATAI301,Probability and Statistics for ML
+C,Tue,11:35,12:30,1BAI304,Digital Logic and Computer Organisation
+C,Tue,13:25,14:20,1BAI302,Artificial Intelligence
+C,Wed,08:30,09:25,1BAI303,Object Oriented Programming using Java
+C,Wed,09:25,10:20,1BMATAI301,Probability and Statistics for ML
+C,Wed,10:40,12:30,,DSA Lab C2 / AI Lab C1
+C,Thu,08:30,09:25,1BMATAI301,Probability and Statistics for ML
+C,Thu,09:25,10:20,1BAI302,Artificial Intelligence
+C,Thu,10:40,11:35,1BAI305,Data Structures and Algorithms
+C,Thu,11:35,12:30,1BAI303,Object Oriented Programming using Java
+C,Thu,13:25,14:20,1BMATAI301,Probability and Statistics for ML (Tutorial)
+C,Fri,08:30,09:25,1BAI304,Digital Logic and Computer Organisation
+C,Fri,09:25,10:20,1BAI305,Data Structures and Algorithms
+C,Fri,10:40,11:35,1BAI303,Object Oriented Programming using Java (Tutorial)
+C,Fri,13:25,15:15,1BMATDIP310,Additional Mathematics I
+D,Mon,08:30,09:25,1BAI302,Artificial Intelligence
+D,Mon,09:25,10:20,1BAI305,Data Structures and Algorithms
+D,Mon,10:40,12:30,,DS Lab D1 / AI Lab D2
+D,Mon,13:25,14:20,1BMATCS101,Probability and Statistics for ML
+D,Mon,14:20,15:15,1BAI303,Object Oriented Programming using Java (Tutorial)
+D,Tue,08:30,09:25,1BAI304,Digital Logic and Computer Organisation
+D,Tue,09:25,10:20,1BMATCS101,Probability and Statistics for ML
+D,Tue,10:40,12:30,,DS Lab D2 / AI Lab D1
+D,Tue,13:25,14:20,1BAI303,Object Oriented Programming using Java (Tutorial)
+D,Wed,08:30,09:25,1BAI305,Data Structures and Algorithms
+D,Wed,09:25,10:20,1BAI303,Object Oriented Programming using Java
+D,Wed,10:40,11:35,1BAI302,Artificial Intelligence
+D,Wed,11:35,12:30,1BMATCS101,Probability and Statistics for ML
+D,Thu,08:30,09:25,1BMATCS101,Probability and Statistics for ML
+D,Thu,09:25,10:20,1BAI303,Object Oriented Programming using Java
+D,Thu,10:40,11:35,1BAI304,Digital Logic and Computer Organisation
+D,Thu,11:35,12:30,1BAI302,Artificial Intelligence
+D,Fri,08:30,09:25,1BAI305,Data Structures and Algorithms
+D,Fri,09:25,10:20,1BAI304,Digital Logic and Computer Organisation
+D,Fri,10:40,11:35,1BMATCS101,Probability and Statistics for ML
+D,Fri,11:35,12:30,1BAI303,Object Oriented Programming using Java
+D,Fri,13:25,15:15,1BMATDIP310,Additional Mathematics I
+E,Mon,08:30,10:20,,DS Lab E1 / AI Lab E2
+E,Mon,10:40,11:35,1BAI302,Artificial Intelligence
+E,Mon,11:35,12:30,1BAI303,Object Oriented Programming using Java (Tutorial)
+E,Mon,13:25,14:20,1BMATCS101,Probability and Statistics for ML
+E,Mon,14:20,15:15,1BAI304,Digital Logic and Computer Organisation
+E,Tue,08:30,09:25,1BAI304,Digital Logic and Computer Organisation
+E,Tue,09:25,10:20,1BAI305,Data Structures and Algorithms
+E,Tue,10:40,11:35,1BAI303,Object Oriented Programming using Java (Tutorial)
+E,Tue,11:35,12:30,1BMATCS101,Probability and Statistics for ML
+E,Wed,08:30,09:25,1BAI303,Object Oriented Programming using Java
+E,Wed,09:25,10:20,1BAI302,Artificial Intelligence
+E,Wed,10:40,11:35,1BMATCS101,Probability and Statistics for ML
+E,Wed,11:35,12:30,1BAI304,Digital Logic and Computer Organisation
+E,Thu,08:30,09:25,1BAI305,Data Structures and Algorithms
+E,Thu,09:25,10:20,1BAI303,Object Oriented Programming using Java
+E,Thu,10:40,12:30,,DS Lab E2 / AI Lab E1
+E,Thu,13:25,14:20,1BMATCS101,Probability and Statistics for ML
+E,Fri,08:30,09:25,1BAI302,Artificial Intelligence
+E,Fri,09:25,10:20,1BAI303,Object Oriented Programming using Java
+E,Fri,10:40,11:35,1BAI305,Data Structures and Algorithms
+E,Fri,11:35,12:30,1BMATCS101,Probability and Statistics for ML
+F,Mon,08:30,09:25,1BAI305,Data Structures and Algorithms
+F,Mon,09:25,10:20,1BMATCS101,Probability and Statistics for ML
+F,Mon,10:40,11:35,1BAI303,Object Oriented Programming using Java
+F,Mon,11:35,12:30,1BAI302,Artificial Intelligence
+F,Mon,13:25,15:15,,DS Lab F2 / AI Lab F1
+F,Tue,08:30,09:25,1BAI302,Artificial Intelligence
+F,Tue,09:25,10:20,1BAI304,Digital Logic and Computer Organisation
+F,Tue,10:40,11:35,1BAI305,Data Structures and Algorithms
+F,Tue,11:35,12:30,1BAI303,Object Oriented Programming using Java (Tutorial)
+F,Tue,13:25,14:20,1BMATCS101,Probability and Statistics for ML
+F,Wed,08:30,09:25,1BAI303,Object Oriented Programming using Java
+F,Wed,09:25,10:20,1BAI304,Digital Logic and Computer Organisation
+F,Wed,10:40,11:35,1BMATCS101,Probability and Statistics for ML
+F,Wed,11:35,12:30,1BAI305,Data Structures and Algorithms
+F,Thu,08:30,09:25,1BAI304,Digital Logic and Computer Organisation
+F,Thu,09:25,10:20,1BAI302,Artificial Intelligence
+F,Thu,10:40,11:35,1BMATCS101,Probability and Statistics for ML
+F,Thu,11:35,12:30,1BAI303,Object Oriented Programming using Java (Tutorial)
+F,Fri,08:30,09:25,1BMATCS101,Probability and Statistics for ML
+F,Fri,09:25,10:20,1BAI303,Object Oriented Programming using Java
+F,Fri,10:40,12:30,,DS Lab F1 / AI Lab F2

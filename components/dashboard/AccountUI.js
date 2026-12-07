@@ -24,7 +24,7 @@ export function ProfileForm({ p }) {
   return (
     <form className="form" style={{ maxWidth: 560 }} onSubmit={(e) => { e.preventDefault(); setSaved(false); act(() => saveProfile(v), () => setSaved(true)); }}>
       <div className="field"><label htmlFor="pb">About you <small>(shown to people you connect with)</small></label><textarea id="pb" maxLength={400} value={v.bio} onChange={(e) => set("bio", e.target.value)} style={{ minHeight: 80 }} /></div>
-      <div className="field"><label htmlFor="ps">Section</label><input id="ps" type="text" maxLength={10} value={v.section} onChange={(e) => set("section", e.target.value)} placeholder="A" style={{ maxWidth: 120 }} /></div>
+      <div className="field"><label htmlFor="ps">Section</label><select id="ps" value={v.section} onChange={(e) => set("section", e.target.value)} style={{ maxWidth: 160 }}><option value="">Not set</option>{SECTIONS.map((x) => <option key={x} value={x}>Section {x}</option>)}</select></div>
       <div className="field"><label htmlFor="pk">Skills <small>(comma separated, used by Connect)</small></label><input id="pk" type="text" value={v.skills} onChange={(e) => set("skills", e.target.value)} placeholder="react, python, figma" /></div>
       <div className="field"><label htmlFor="pi">Interests <small>(comma separated)</small></label><input id="pi" type="text" value={v.interests} onChange={(e) => set("interests", e.target.value)} placeholder="hackathons, robotics, music" /></div>
       {msg && <p className="form-msg err" role="alert">{msg}</p>}
