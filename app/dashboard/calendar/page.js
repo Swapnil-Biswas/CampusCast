@@ -28,8 +28,10 @@ export default async function Calendar({ searchParams }) {
   ]);
   // Today in India: 1 = Monday ... 6 = Saturday (Sunday has no classes).
   const weekday = new Date(Date.now() + 5.5 * 36e5).getUTCDay();
-  const classRows = (routine || []).filter((r) => typeof sem === "number" && r.semester === sem);
-  const myClasses = me?.section ? classesOn(classRows, weekday) : [];
+  // Only this student's department, semester and section. Admins can read every section, so filter here too.
+  const classRows = (routine || []).filter((r) => typeof sem === "number" && r.semester === sem && r.section === me?.section && r.department === me?.branch);
+  const seen = new Set();
+  const myClasses = me?.section ? classesOn(classRows, weekday).filter((c) => { const k = `${c.start_time}|${c.subject_name}`; if (seen.has(k)) return false; seen.add(k); return true; }) : [];
   const now = Date.now();
   const today = dayKey(now);
   const upcoming = items.filter((i) => new Date(i.at).getTime() >= now - 36e5 && (!mineOnly || i.mine) && (!type || i.kind === type));
