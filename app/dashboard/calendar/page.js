@@ -1,3 +1,5 @@
+import { classesOn, DAY_NAMES, parseRoutineCsv } from "../../../lib/routine/routine";
+import SectionPicker from "../../../components/dashboard/SectionPicker";
 import Link from "next/link";
 import { Download } from "lucide-react";
 import { requireVerified } from "../../../lib/dash/ctx";
@@ -18,7 +20,16 @@ export default async function Calendar({ searchParams }) {
   const mineOnly = sp.view === "mine";
   const type = TYPES.some(([v]) => v === sp.type) ? sp.type : "";
   const { supabase, user } = await requireVerified();
-  const { items, reminders } = await loadAgenda(supabase, user);
+  const [{ items, reminders }, { data: me }, { data: sem }, { data: routine }] = await Promise.all([
+    loadAgenda(supabase, user),
+    supabase.from("profiles").select("branch, section").eq("id", user.id).maybeSingle(),
+    supabase.rpc("exam_semester"),
+    supabase.from("class_routine").select("*"),
+  ]);
+  // Today in India: 1 = Monday ... 6 = Saturday (Sunday has no classes).
+  const weekday = new Date(Date.now() + 5.5 * 36e5).getUTCDay();
+  const classRows = (routine || []).filter((r) => typeof sem === "number" && r.semester === sem);
+  const myClasses = me?.section ? classesOn(classRows, weekday) : [];
   const now = Date.now();
   const today = dayKey(now);
   const upcoming = items.filter((i) => new Date(i.at).getTime() >= now - 36e5 && (!mineOnly || i.mine) && (!type || i.kind === type));
@@ -41,6 +52,27 @@ export default async function Calendar({ searchParams }) {
         <div><h1>Calendar</h1><p>Exams, workshops, hackathon deadlines, events and mentor sessions in one place, for the next 90 days.</p></div>
         <a className="btn-s" href="/dashboard/calendar/ics"><Download size={16} /> Add to my phone calendar (.ics)</a>
       </div>
+      <section className="today" aria-label="Your classes today" style={{ marginBottom: 18 }}>
+        <div className="today-head"><h2>Your classes today</h2><span>{me?.section ? `Section ${me.section} · ${DAY_NAMES[weekday] || "Sunday"}` : ""}</span></div>
+        {!me?.section ? (
+          <SectionPicker current="" />
+        ) : myClasses.length === 0 ? (
+          <p className="audience">{weekday === 0 ? "No classes on Sunday." : "No classes for your section today."}</p>
+        ) : (
+          <ul className="today-list">
+            {myClasses.map((c) => (
+              <li key={c.start_time + c.subject_name}>
+                <div className="today-row">
+                  <b>{c.subject_name}</b>
+                  <small>{c.start_time.slice(0, 5)}–{c.end_time.slice(0, 5)}{c.room ? ` · Room ${c.room}` : ""}{c.teacher ? ` · ${c.teacher}` : ""}</small>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        {me?.section && <details style={{ marginTop: 8 }}><summary className="audience">Change section</summary><SectionPicker current={me.section} /></details>}
+      </section>
+
       <div className="filters">
         <Link className={"chip" + (!mineOnly ? " on" : "")} href={href({ view: "" })}>Everything</Link>
         <Link className={"chip" + (mineOnly ? " on" : "")} href={href({ view: "mine" })}>Only what I signed up for</Link>
