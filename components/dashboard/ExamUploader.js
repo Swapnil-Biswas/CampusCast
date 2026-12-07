@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CircleCheck, CloudUpload, FileText, Image as ImageIcon, LoaderCircle, RotateCw, TriangleAlert, X } from "lucide-react";
+import { CircleCheck, CloudUpload, FileText, Image as ImageIcon, LoaderCircle, RotateCw, Sparkles, TriangleAlert, X } from "lucide-react";
 import { browserClient } from "../../lib/supabase/client";
 import { checkDuplicate, registerExamUpload, retryExtraction } from "../../app/dashboard/admin/exams/actions";
 import { MAX_PDF_BYTES, STALE_PROCESSING_MS } from "../../lib/exams/constants";
@@ -134,7 +134,15 @@ export default function ExamUploader({ userId, departments, aiReady, keyName = "
   const step = ORDER[phase === "failed" ? lastPhase.current : phase];
 
   return (
-    <section className="exam-up" aria-label="Upload an examination notice (PDF or photo)">
+    <section className="exam-up opp-panel oppr" aria-label="Upload an examination notice (PDF or photo)">
+      <div className="oppr-head">
+        <span className="oppr-badge" aria-hidden="true"><Sparkles size={20} /></span>
+        <div>
+          <h2>Read an exam notice</h2>
+          <p>AI reads the official notice and keeps it as a draft. Nothing reaches students until it is approved and published.</p>
+        </div>
+      </div>
+
       {!aiReady && (
         <p className="form-msg err" role="status">
           AI reading is not switched on for this server yet (the <code>GEMINI_API_KEY</code>, <code>OPENROUTER_API_KEY</code> or <code>GROQ_API_KEY</code> setting is missing). You can still upload, but the document will not be read until it is added.
@@ -142,17 +150,22 @@ export default function ExamUploader({ userId, departments, aiReady, keyName = "
       )}
 
       {!file && (
-        <label
-          className={`drop${over ? " over" : ""}`}
-          onDragOver={(e) => { e.preventDefault(); setOver(true); }}
-          onDragLeave={() => setOver(false)}
-          onDrop={(e) => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files?.[0]); }}
-        >
-          <CloudUpload size={34} aria-hidden="true" />
-          <b>Drop an official examination PDF or photo here</b>
-          <span>or <u>browse files</u> · PDF, or a JPG / PNG / WebP photo (for example one shared on WhatsApp) · up to {fmtSize(MAX_PDF_BYTES)}</span>
-          <input ref={inputRef} type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" onChange={(e) => pick(e.target.files?.[0])} />
-        </label>
+        <div className="oppr-card">
+          <span className="oppr-step">Upload the official notice</span>
+          <label
+            className={`oppr-drop${over ? " over" : ""}`}
+            onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+            onDragLeave={() => setOver(false)}
+            onDrop={(e) => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files?.[0]); }}
+          >
+            <input ref={inputRef} type="file" aria-label="Examination notice, PDF or photo" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" onChange={(e) => pick(e.target.files?.[0])} />
+            <span className="oppr-empty">
+              <CloudUpload size={26} aria-hidden="true" />
+              <span><b>Click to choose</b> or drop an exam PDF or photo here</span>
+              <small>PDF, JPG, PNG or WebP (a WhatsApp photo works) · up to {fmtSize(MAX_PDF_BYTES)}</small>
+            </span>
+          </label>
+        </div>
       )}
 
       {file && (
