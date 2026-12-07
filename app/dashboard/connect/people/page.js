@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { requireVerified } from "../../../../lib/dash/ctx";
 import { shortBranch } from "../../../../lib/dash/meta";
-import { initials } from "../../../../lib/connect/profile";
+import PersonAvatar from "../../../../components/dashboard/PersonAvatar";
+import { photoUrls } from "../../../../lib/profile-details/photos";
 import { safeLinkedIn } from "../../../../lib/connect/links";
 
 export const metadata = { title: "People" };
@@ -20,6 +21,7 @@ export default async function People({ searchParams }) {
     supabase.from("departments").select("name").eq("active", true).order("sort"),
   ]);
   const total = Number(rows?.[0]?.total || 0);
+  const photos = await photoUrls(supabase, (rows || []).map((r) => r.id));
   const qs = (over) => { const p = new URLSearchParams({ type, ...(f.q && { q: f.q }), ...(f.dept && { dept: f.dept }), ...(f.skill && { skill: f.skill }), ...over }); return `/dashboard/connect/people?${p}`; };
   const faculty = type === "faculty";
   const filtered = f.q || f.dept || f.skill;
@@ -57,7 +59,7 @@ export default async function People({ searchParams }) {
             return (
               <article key={r.id} className="person-card">
                 <Link className="person-link" href={`/dashboard/connect/people/${r.id}`}>
-                  <span className="avatar" aria-hidden="true">{initials(r.full_name)}</span>
+                  <PersonAvatar name={r.full_name} url={photos.get(r.id)} />
                   <span className="person-main">
                     <b>{r.full_name || "BMSIT member"}{r.is_me && <small> (you)</small>}</b>
                     <small>{faculty ? [r.designation, shortBranch(r.branch)].filter(Boolean).join(" · ") : [shortBranch(r.branch), r.year ? `Year ${r.year}` : null].filter(Boolean).join(" · ")}</small>
