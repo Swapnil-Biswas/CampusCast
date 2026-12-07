@@ -1,6 +1,7 @@
 import "./dashboard.css";
 import Shell from "../../components/dashboard/Shell";
 import { requireVerified } from "../../lib/dash/ctx";
+import SectionBanner from "../../components/dashboard/SectionBanner";
 
 export const metadata = { title: { default: "Dashboard · CampusCast", template: "%s · CampusCast" }, robots: { index: false } };
 
@@ -19,6 +20,7 @@ export default async function DashboardLayout({ children }) {
       unread={count || 0}
       user={{ id: user.id, name: profile.full_name || user.email, branch: profile.branch, year: profile.year, role: profile.role, leadsClub: (led || []).length > 0, approver: (ap?.approver_depts || []).length > 0 }}
     >
+      {!profile.section && <SectionBanner />}
       {children}
     </Shell>
   );
