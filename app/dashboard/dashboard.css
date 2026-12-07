@@ -534,6 +534,7 @@ details.connect-form { margin-top: 18px; }
 .pp-card a.btn-s.clay { color: #fff; }
 .pp-pages { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 .pp-pages li > span { margin-right: 8px; overflow-wrap: anywhere; }
+.oppr .pp-pages .icon-btn { display: inline-grid; vertical-align: middle; margin-left: 2px; }
 .pp-busy { display: flex; align-items: center; gap: 8px; margin: 0; }
 .pp-privacy { font-size: 13px; opacity: .75; margin: 10px 0 0; }
 @media (max-width: 560px) { .pp-lab { flex-basis: 100%; } .pp-select { max-width: none; } }
@@ -665,6 +666,10 @@ button.chip:hover:not(:disabled), label.chip:hover, a.chip:hover, .checks label:
 .oppr .oppr-search input:focus, .oppr .oppr-search input:focus-visible { outline: 0; box-shadow: none; border: 0; }
 .oppr-clear { display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--soft); cursor: pointer; color: inherit; }
 .oppr-clear:hover { background: var(--sand); }
+.oppr-select { display: grid; gap: 6px; }
+.oppr-select > span { font-size: 13px; font-weight: 700; }
+.oppr-select select { font: inherit; font-size: 14.5px; color: inherit; height: 46px; padding: 0 14px; background: var(--card); border: 1.5px solid var(--ink); border-radius: 999px; box-shadow: 0 2px 0 var(--ink); cursor: pointer; }
+.oppr-select select:focus-visible { outline: 2.5px solid var(--clay); outline-offset: 2px; }
 .oppr-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: auto; flex-wrap: wrap; }
 .opp-card { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: start; }
 .opp-card:not(:has(.hk-thumb)) { grid-template-columns: minmax(0, 1fr); }
