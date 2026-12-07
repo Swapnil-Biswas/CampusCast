@@ -34,7 +34,7 @@ export default async function Messages({ searchParams }) {
   return (
     <>
       <div className="page-head">
-        <div><h1>Messages</h1><p>Text chat with other verified students. Messages are shared only between the two of you.</p></div>
+        <div><h1>Messages</h1><p>Text chat with other verified students.</p></div>
       </div>
       {threadsErr && <p className="form-msg err">Messages are not set up yet. Run <code>supabase/dashboard-18-chat.sql</code> in the Supabase SQL editor.</p>}
       {!threadsErr && !list.length && <div className="empty"><h2>No conversations yet</h2><p>Open a mentor from Free mentorship, or message someone from Connect, and the chat appears here.</p></div>}
