@@ -1,4 +1,5 @@
 "use client";
+import useDragScroll from "./useDragScroll";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -21,13 +22,14 @@ export default function Shell({ user, unread, children }) {
   const active = (i) => (i.exact ? path === i.href : path === i.href || path.startsWith(i.href + "/"));
   const tabs = ["/dashboard", "/dashboard/calendar", "/dashboard/connect", "/dashboard/notes", "/dashboard/saved"];
 
+  const dragScroll = useDragScroll();
   const search = (e) => { e.preventDefault(); router.push(`/dashboard?q=${encodeURIComponent(q.trim())}`); };
 
   return (
     <div className="dash">
       <aside className={"dash-side" + (open ? " open" : "")} aria-label="Dashboard navigation">
         <Link href="/" className="dash-brand"><img src="/logo.png" alt="" width="36" height="36" className="brand-mark" />Campus<i>Cast</i></Link>
-        <nav>
+        <nav {...dragScroll}>
           {groups.map((g) => (
             <div className="nav-group" key={g.group}>
               <p>{g.group}</p>
