@@ -1,4 +1,4 @@
-import { DRIVE_FOLDERS } from "../../../lib/notes/drive";
+import { driveFolders } from "../../../lib/notes/drive";
 import Link from "next/link";
 import { Upload } from "lucide-react";
 import { requireVerified } from "../../../lib/dash/ctx";
@@ -124,13 +124,13 @@ export default async function Notes({ searchParams }) {
 
       )}
 
-      {tab !== "mine" && yr && DRIVE_FOLDERS[yr]?.url && (
-        <section className="banner" aria-label="Google Drive folder" style={{ marginBottom: 16 }}>
-          <h2>{DRIVE_FOLDERS[yr].label}</h2>
-          <p className="audience">Some notes for this year are kept in a shared Google Drive folder.</p>
-          <a className="btn" href={DRIVE_FOLDERS[yr].url} target="_blank" rel="noopener noreferrer">Open the Drive folder</a>
+      {tab !== "mine" && driveFolders(yr).map((f) => (
+        <section key={f.url} className="banner" aria-label={f.label} style={{ marginBottom: 16 }}>
+          <h2>{f.label}</h2>
+          <p className="audience">Some notes are kept in a shared Google Drive folder.</p>
+          <a className="btn" href={f.url} target="_blank" rel="noopener noreferrer">Open the Drive folder</a>
         </section>
-      )}
+      ))}
 
       {error && <p className="form-msg err">{error.message}</p>}
       {!list.length ? (
