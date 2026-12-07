@@ -6,6 +6,22 @@ import { browserClient } from "../../lib/supabase/client";
 import { URGENCY, timeAgo } from "../../lib/dash/meta";
 import { markAllNotificationsRead, markNotificationRead } from "../../app/dashboard/actions";
 
+// Dates and times in India time, so "Today" means today on campus.
+const TZ = "Asia/Kolkata";
+const dayKey = (d) => new Date(d).toLocaleDateString("en-IN", { timeZone: TZ });
+const clock = (iso) => new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: TZ });
+// Groups notifications under Today, Yesterday, or the date, newest first.
+function byDay(items) {
+  const today = dayKey(Date.now()), yesterday = dayKey(Date.now() - 864e5);
+  const groups = [];
+  for (const n of items) {
+    const k = dayKey(n.created_at);
+    const label = k === today ? "Today" : k === yesterday ? "Yesterday" : new Date(n.created_at).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: TZ });
+    if (groups.at(-1)?.label === label) groups.at(-1).list.push(n); else groups.push({ label, list: [n] });
+  }
+  return groups;
+}
+
 // The bell: unread count, a list of recent notifications, and live alerts the moment something urgent lands.
 export default function NotificationBell({ userId, initialUnread }) {
   const [open, setOpen] = useState(false);
@@ -71,11 +87,20 @@ export default function NotificationBell({ userId, initialUnread }) {
           <div className="bell-list">
             {items === null && <p className="muted pad">Loading…</p>}
             {items?.length === 0 && <p className="muted pad">Nothing yet. New notices for you will appear here instantly.</p>}
-            {items?.map((n) => (
-              <Link key={n.id} href={n.url || "/dashboard"} className={"bell-item" + (n.read_at ? "" : " unread")} onClick={() => { readOne(n); setOpen(false); }}>
-                <i className="urg-dot" style={{ background: URGENCY[n.urgency]?.color }} />
-                <span><b>{n.title}</b>{n.body && <small>{n.body}</small>}<em>{URGENCY[n.urgency]?.label} · {timeAgo(n.created_at)}</em></span>
-              </Link>
+            {byDay(items || []).map((g) => (
+              <section key={g.label} aria-label={g.label}>
+                <p className="bell-day">{g.label}</p>
+                {g.list.map((n) => (
+                  <Link key={n.id} href={n.url || "/dashboard"} className={"bell-item" + (n.read_at ? "" : " unread")} onClick={() => { readOne(n); setOpen(false); }}>
+                    <i className="urg-dot" style={{ background: URGENCY[n.urgency]?.color }} />
+                    <span>
+                      <b>{n.title}</b>
+                      {n.body && <small>{n.body}</small>}
+                      <em>{clock(n.created_at)} · {timeAgo(n.created_at)} · {URGENCY[n.urgency]?.label}</em>
+                    </span>
+                  </Link>
+                ))}
+              </section>
             ))}
           </div>
           <Link href="/dashboard/notifications" className="bell-foot" onClick={() => setOpen(false)}>All notifications and settings</Link>
