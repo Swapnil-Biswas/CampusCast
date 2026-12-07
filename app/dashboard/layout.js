@@ -1,4 +1,5 @@
 import "./dashboard.css";
+import "./shop.css";
 import Shell from "../../components/dashboard/Shell";
 import { requireVerified } from "../../lib/dash/ctx";
 import SectionBanner from "../../components/dashboard/SectionBanner";

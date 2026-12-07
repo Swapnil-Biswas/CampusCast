@@ -1,4 +1,5 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Check, Plus, Send, X } from "lucide-react";
 import { browserClient } from "../../lib/supabase/client";
@@ -49,12 +50,13 @@ export function ListingForm({ userId }) {
 }
 
 export function OwnListingControls({ id, status }) {
+  const router = useRouter();
   const { msg, pending, act } = useAct();
   return (
     <span className="notice-actions" style={{ margin: 0 }}>
       {status === "active" && <button className="btn-s clay" disabled={pending} onClick={() => act(() => setListingStatus(id, "sold"))}><Check size={16} /> Mark sold</button>}
       {status === "sold" && <button className="btn-s" disabled={pending} onClick={() => act(() => setListingStatus(id, "active"))}>Relist</button>}
-      <button className="btn-s ghost" disabled={pending} onClick={() => { if (confirm("Delete this listing?")) act(() => setListingStatus(id, "delete")); }}>Delete</button>
+      <button className="btn-s ghost" disabled={pending} onClick={() => { if (confirm("Delete this listing?")) act(() => setListingStatus(id, "delete"), () => router.push("/dashboard/xchange")); }}>Delete</button>
       {msg && <span className="inline-msg" role="alert">{msg}</span>}
     </span>
   );

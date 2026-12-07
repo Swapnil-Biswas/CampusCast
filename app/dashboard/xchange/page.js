@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { requireVerified } from "../../../lib/dash/ctx";
 import { XCHANGE_CATEGORIES as CATEGORIES, XCHANGE_CONDITIONS as CONDITIONS, timeAgo } from "../../../lib/dash/meta";
-import { Chat, ListingForm, OwnListingControls, Respond } from "../../../components/dashboard/XchangeUI";
-import { ReportBlock, RequestBox } from "../../../components/dashboard/Common";
+import { Chat, ListingForm, Respond } from "../../../components/dashboard/XchangeUI";
+import ShopCard from "../../../components/dashboard/ShopCard";
+import { price } from "../../../lib/shop/chat";
 import { Tabs } from "../../../components/dashboard/Bits";
 
 export const metadata = { title: "CampusXchange" };
@@ -12,15 +13,18 @@ export default async function Xchange({ searchParams }) {
   const sp = await searchParams;
   const one = (v) => (Array.isArray(v) ? v[0] : v) || "";
   const tab = TABS.some(([v]) => v === sp.tab) ? sp.tab : "browse";
-  const f = { q: one(sp.q).trim(), category: one(sp.category), max: one(sp.max) };
+  const f = { q: one(sp.q).trim(), category: one(sp.category), max: one(sp.max), sort: one(sp.sort) };
+  const link = (category) => { const p = new URLSearchParams(Object.entries({ ...f, category }).filter(([, v]) => v)).toString(); return p ? `/dashboard/xchange?${p}` : "/dashboard/xchange"; };
   const { supabase, user } = await requireVerified();
   const nowIso = new Date().toISOString();
 
-  let q = supabase.from("listings").select("*").order("created_at", { ascending: false }).limit(60);
+  let q = supabase.from("listings").select("*").limit(60);
   q = tab === "mine" ? q.eq("seller_id", user.id) : q.eq("status", "active").gt("expires_at", nowIso).neq("seller_id", user.id);
   if (f.category) q = q.eq("category", f.category);
   if (f.max) q = q.lte("price", Number(f.max));
   if (f.q) q = q.ilike("title", `%${f.q.replace(/[%,]/g, "")}%`);
+  if (f.sort === "low" || f.sort === "high") q = q.order("price", { ascending: f.sort === "low" });
+  q = q.order("created_at", { ascending: false });
   const [{ data: listings, error }, { data: sent }, { data: received }] = await Promise.all([
     tab === "chats" ? Promise.resolve({ data: [] }) : q,
     supabase.from("listing_requests").select("*").eq("buyer_id", user.id).order("created_at", { ascending: false }),
@@ -37,7 +41,6 @@ export default async function Xchange({ searchParams }) {
   const { data: names } = people.length ? await supabase.rpc("author_names", { p_ids: people }) : { data: [] };
   const who = new Map((names || []).map((p) => [p.id, p]));
   const lById = new Map((sentListings || []).map((l) => [l.id, l]));
-  const mine = new Map((sent || []).map((r) => [r.listing_id, r]));
   const chatOf = (id) => (msgs || []).filter((m) => m.request_id === id);
 
   // Photos sit in a private bucket: sign the first image of each listing.
@@ -47,23 +50,31 @@ export default async function Xchange({ searchParams }) {
     if (s) photo.set(l.id, s.signedUrl);
   }));
   const pendingIn = (received || []).filter((r) => r.status === "pending").length;
+  // Buyers now chat straight from an item. The old request tab stays only for people who already have requests.
+  const tabs = TABS.filter(([v]) => v !== "chats" || sent?.length || received?.length);
 
   return (
     <>
       <div className="page-head">
-        <div><h1>CampusXchange</h1><p>Buy and sell with students on campus. Chat opens only after the seller accepts your request.</p></div>
+        <div><h1>CampusXchange</h1><p>Buy and sell with students on campus. Open an item to chat with the seller.</p></div>
         <ListingForm userId={user.id} />
       </div>
-      <Tabs tabs={TABS.map(([v, l]) => [v, v === "chats" && pendingIn ? `${l} (${pendingIn} new)` : l])} current={tab} base="/dashboard/xchange" />
+      <Tabs tabs={tabs.map(([v, l]) => [v, v === "chats" && pendingIn ? `${l} (${pendingIn} new)` : l])} current={tab} base="/dashboard/xchange" />
 
       {tab === "browse" && (
-        <form className="filters" method="get" role="search">
-          <label className="sel"><span>Search</span><input name="q" defaultValue={f.q} placeholder="book, cycle, lamp…" /></label>
-          <label className="sel"><span>Category</span><select name="category" defaultValue={f.category}><option value="">All</option>{Object.entries(CATEGORIES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-          <label className="sel"><span>Max ₹</span><input name="max" type="number" min={0} defaultValue={f.max} style={{ width: 90 }} /></label>
-          <button className="chip on">Search</button>
-          {(f.q || f.category || f.max) && <Link className="link-btn" href="/dashboard/xchange">Clear</Link>}
-        </form>
+        <>
+          <form className="shop-search" method="get" role="search">
+            <input type="search" name="q" defaultValue={f.q} placeholder="Search for books, cycles, lamps…" aria-label="Search listings" />
+            <input type="number" name="max" min={0} defaultValue={f.max} placeholder="Max ₹" aria-label="Highest price" />
+            <select name="sort" defaultValue={f.sort} aria-label="Sort by"><option value="">Newest first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select>
+            {f.category && <input type="hidden" name="category" value={f.category} />}
+            <button className="btn">Search</button>
+          </form>
+          <div className="filters">
+            {[["", "All"], ...Object.entries(CATEGORIES)].map(([k, l]) => <Link key={k} className={"chip" + (f.category === k ? " on" : "")} href={link(k)}>{l}</Link>)}
+            {(f.q || f.category || f.max || f.sort) && <Link className="link-btn" href="/dashboard/xchange">Clear</Link>}
+          </div>
+        </>
       )}
       {error && <p className="form-msg err">{error.message}</p>}
 
@@ -93,28 +104,12 @@ export default async function Xchange({ searchParams }) {
       ) : !listings?.length ? (
         <div className="empty"><h2>{tab === "mine" ? "You have nothing listed" : "No listings match"}</h2><p>{tab === "mine" ? "List a book, cycle or hostel item in under a minute." : "Try a different search, or be the first to list."}</p></div>
       ) : (
-        <div className="feed">{listings.map((l) => {
-          const own = l.seller_id === user.id, req = mine.get(l.id);
-          return (
-            <article key={l.id} className="notice" style={{ "--u": l.status === "active" ? "#7fb48a" : "#bbb" }}>
-              {photo.get(l.id) && <img src={photo.get(l.id)} alt={l.title} style={{ width: "100%", maxHeight: 260, objectFit: "cover", borderRadius: 10, marginBottom: 10 }} />}
-              <div className="notice-top">
-                <span className="pill soft" style={{ "--c": "#7fb48a" }}>{CATEGORIES[l.category]}</span>
-                <span className="pill soft" style={{ "--c": "#d9c8a8" }}>{CONDITIONS[l.condition]}</span>
-                {l.status !== "active" && <span className="pill soft" style={{ "--c": "#bbb" }}>{l.status}</span>}
-                <span className="when">{timeAgo(l.created_at)}</span>
-              </div>
-              <h3 className="notice-title">{l.title} · {l.price === 0 ? "Free" : `₹${l.price}`}</h3>
-              <p className="audience">{own ? "You" : who.get(l.seller_id)?.full_name || "A student"}{own && l.status === "active" ? ` · expires ${new Date(l.expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : ""}</p>
-              {l.description && <p style={{ whiteSpace: "pre-wrap" }}>{l.description}</p>}
-              <div className="notice-actions">
-                {own ? <OwnListingControls id={l.id} status={l.status} /> : req ? <span className="inline-msg">You asked ({req.status}). See Requests &amp; chats.</span>
-                  : <RequestBox kind="listing" id={l.id} placeholder="Is it still available?" button="Ask the seller" done="Sent. The seller will be notified." />}
-                {!own && <ReportBlock kind="listing" refId={l.id} ownerId={l.seller_id} />}
-              </div>
-            </article>
-          );
-        })}</div>
+        <div className="shop-grid">{listings.map((l) => (
+          <ShopCard key={l.id} href={`/dashboard/xchange/${l.id}`} image={photo.get(l.id)} alt={l.title} dim={l.status !== "active"}
+            badge={l.status !== "active" ? l.status : CONDITIONS[l.condition]} tone={l.status !== "active" ? "#bbb" : "#f3d58a"}
+            lead={price(l.price)} title={l.title}
+            meta={`${l.seller_id === user.id ? "You" : who.get(l.seller_id)?.full_name || "A student"} · ${timeAgo(l.created_at)}`} />
+        ))}</div>
       )}
     </>
   );

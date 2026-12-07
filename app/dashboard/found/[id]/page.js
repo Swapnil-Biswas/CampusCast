@@ -1,4 +1,8 @@
 import Link from "next/link";
+import { MessageCircle } from "lucide-react";
+import ShopGallery from "../../../../components/dashboard/ShopGallery";
+import PersonAvatar from "../../../../components/dashboard/PersonAvatar";
+import { photoUrls } from "../../../../lib/profile-details/photos";
 import { notFound } from "next/navigation";
 import { requireVerified } from "../../../../lib/dash/ctx";
 import { FOUND_KINDS } from "../../../../lib/found/validate";
@@ -18,28 +22,39 @@ export default async function FoundItem({ params }) {
   const urls = await signedPhotos(supabase, [item.photo_path]);
   const mine = item.author_id === user.id;
 
+  const { data: names } = await supabase.rpc("author_names", { p_ids: [item.author_id] });
+  const name = names?.[0]?.full_name || "A student";
+  const avatar = (await photoUrls(supabase, [item.author_id])).get(item.author_id);
+  const image = urls.get(item.photo_path);
+
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1>{item.name}</h1>
-          <p>{FOUND_KINDS[item.kind]} · posted {timeAgo(item.created_at)}{item.status === "returned" ? " · returned" : ""}</p>
-        </div>
-        <Link className="btn-s" href="/dashboard/found">Back to lost &amp; found</Link>
-      </div>
-      <article className="notice" style={{ "--u": item.kind === "lost" ? "#e8603c" : "#8ec5d6" }}>
-        {urls.get(item.photo_path) && <img src={urls.get(item.photo_path)} alt={item.name} style={{ width: "100%", maxHeight: 420, objectFit: "contain", borderRadius: 10 }} />}
-        <h2 style={{ fontFamily: "var(--font-d)", marginTop: 12 }}>Where and when</h2>
-        <p style={{ whiteSpace: "pre-line" }}>{item.details}</p>
-        <small>{fmtDate(item.created_at)}</small>
-        {mine ? <OwnControls item={item} /> : (
-          <div className="notice-actions">
-            <Link className="btn" href={`/dashboard/messages?with=${item.author_id}`}>Message the {item.kind === "lost" ? "owner" : "finder"}</Link>
-            <ReportBlock kind="found_item" refId={item.id} ownerId={item.author_id} />
-            <p className="audience" style={{ width: "100%", margin: 0 }}>Messages are text only and visible to the two of you. Your name shows to them.</p>
+      <Link className="btn-s" href="/dashboard/found">Back to lost &amp; found</Link>
+      <div className="shop-item">
+        <ShopGallery images={image ? [image] : []} alt={item.name} />
+        <div className="shop-panel">
+          <div className="shop-box">
+            <span className="pill soft" style={{ "--c": item.kind === "lost" ? "#e8603c" : "#8ec5d6" }}>{FOUND_KINDS[item.kind]}</span>
+            {item.status === "returned" && <span className="pill soft" style={{ "--c": "#d9c8a8" }}>Returned</span>}
+            <h1>{item.name}</h1>
+            <small>Posted {timeAgo(item.created_at)} · {fmtDate(item.created_at)}</small>
           </div>
-        )}
-      </article>
+          <div className="shop-box"><h2>Where and when</h2><p>{item.details}</p></div>
+          <div className="shop-box">
+            <div className="shop-seller">
+              <PersonAvatar name={name} url={avatar} />
+              <div><b>{mine ? "You" : name}</b><small>{item.kind === "lost" ? "Lost this item" : "Found this item"}</small></div>
+            </div>
+            {mine ? <OwnControls item={item} /> : (
+              <>
+                {item.status === "open" && <Link className="btn wide" href={`/dashboard/messages?with=${item.author_id}&item=${item.id}`}><MessageCircle size={18} /> Chat with the {item.kind === "lost" ? "owner" : "finder"}</Link>}
+                <p className="shop-note">Meet in a public place on campus. Ask for a detail only the real owner would know.</p>
+                <ReportBlock kind="found_item" refId={item.id} ownerId={item.author_id} />
+              </>
+            )}
+          </div>
+        </div>
+      </div>
     </>
   );
 }
