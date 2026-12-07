@@ -8,6 +8,7 @@ self.addEventListener("push", (event) => {
   const urgent = Number(d.urgency) <= 1;
   event.waitUntil(self.registration.showNotification(d.title || "CampusCast", {
     body: d.body || "",
+    icon: "/logo.png",
     tag: d.url || "campuscast",
     renotify: urgent,
     requireInteraction: Number(d.urgency) === 0,

@@ -21,7 +21,7 @@ export default function Join() {
       </section>
       <footer className="lp-foot">
         <div className="lp-wrap lp-foot-in">
-          <b className="logo">Campus<i>Cast</i></b>
+          <b className="logo"><img src="/logo.png" alt="" width="36" height="36" className="brand-mark" />Campus<i>Cast</i></b>
           <p>Smart campus announcements. Filtered by department, year, club and urgency.</p>
           <nav aria-label="Footer"><a href="#modules">Features</a><a href="#how">How it works</a><a href="#urgency">Urgency</a></nav>
         </div>

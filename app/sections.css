@@ -9,6 +9,7 @@
 .nav.solid { box-shadow: 0 10px 30px -18px rgba(27, 26, 23, 0.45); }
 .logo { font-family: var(--font-d); font-weight: 800; font-size: 22px; letter-spacing: -0.04em; text-decoration: none; }
 .logo i { font-style: normal; color: var(--clay); }
+.brand-mark { display: inline-block; flex: none; vertical-align: middle; margin-right: 8px; }
 .nav-links { display: flex; gap: 30px; font-size: 15px; font-weight: 600; }
 .nav-links a { text-decoration: none; padding: 4px 0; border-bottom: 2px solid transparent; }
 .nav-links a:hover { border-bottom-color: var(--clay); }

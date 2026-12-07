@@ -13,7 +13,7 @@ export default function Nav({ children }) {
   }, []);
   return (
     <header className={"nav" + (solid ? " solid" : "")} id="nav">
-      <a href="/#top" className="logo">Campus<i>Cast</i></a>
+      <a href="/#top" className="logo"><img src="/logo.png" alt="" width="30" height="30" className="brand-mark" />Campus<i>Cast</i></a>
       <nav className="nav-links" aria-label="Primary">
         <a href="/#modules">Features</a>
         <a href="/#how">How it works</a>
