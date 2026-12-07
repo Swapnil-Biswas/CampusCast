@@ -1,3 +1,4 @@
+import { DRIVE_FOLDERS } from "../../../lib/notes/drive";
 import Link from "next/link";
 import { Upload } from "lucide-react";
 import { requireVerified } from "../../../lib/dash/ctx";
@@ -83,6 +84,14 @@ export default async function Notes({ searchParams }) {
         <Link className="btn" href={uploadHref}><Upload size={16} /> Upload {tab === "notes" ? "notes" : "a paper"}</Link>
       </div>
       <Tabs tabs={TABS} current={tab} base="/dashboard/notes" />
+
+      {tab !== "mine" && yr && DRIVE_FOLDERS[yr]?.url && (
+        <section className="banner" aria-label="Google Drive folder" style={{ marginBottom: 16 }}>
+          <h2>{DRIVE_FOLDERS[yr].label}</h2>
+          <p className="audience">Some notes for this year are kept in a shared Google Drive folder.</p>
+          <a className="btn" href={DRIVE_FOLDERS[yr].url} target="_blank" rel="noopener noreferrer">Open the Drive folder</a>
+        </section>
+      )}
 
       {tab !== "mine" && (
         <section className="pp-filters" aria-label="Find">
