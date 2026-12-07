@@ -3,6 +3,7 @@ import { useActionState, useState } from "react";
 import { ArrowRight, ImagePlus } from "lucide-react";
 import { submitVerification } from "../../app/verify/actions";
 import { BRANCHES, YEARS } from "../../lib/college";
+import { SECTIONS } from "../../lib/routine/routine";
 
 // Phone photos are often 3-8 MB. Shrink them in the browser (longest side 1800px, JPEG)
 // before upload, so they stay well under the 4 MB limit and upload quickly.
@@ -93,6 +94,13 @@ export default function VerifyForm({ defaults, detected }) {
           <select name="year" required defaultValue={v.year || ""}>
             <option value="" disabled>Choose…</option>
             {YEARS.map((y) => <option key={y} value={y}>Year {y}</option>)}
+          </select>
+        </label>
+        <label className="field">
+          <span>Section</span>
+          <select name="section" defaultValue={v.section || ""}>
+            <option value="">Not sure yet</option>
+            {SECTIONS.map((x) => <option key={x} value={x}>Section {x}</option>)}
           </select>
         </label>
       </div>
