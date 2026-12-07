@@ -61,7 +61,7 @@ a, a:hover { text-decoration: none; }
 
 /* ---------- landing footer ---------- */
 .lp-foot nav a { transition: color 0.18s; }
-.lp-foot nav a:hover { color: var(--clay); }
+.lp-foot nav a:hover { color: var(--mustard); }
 
 @media (max-width: 900px) {
   .auth-alt a { min-height: 40px; }
