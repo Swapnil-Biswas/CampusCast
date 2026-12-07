@@ -1,4 +1,7 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Mail } from "lucide-react";
+
+// Opens the visitor's own mail app with one message addressed to both of us.
+const CONTACT = "mailto:swapnilbiswas770@gmail.com,lalit71718@gmail.com?subject=CampusCast%3A%20question";
 
 // A tree is a trunk with a few overlapping rounds of leaves.
 const Tree = ({ x, s = 1 }) => (
@@ -68,7 +71,7 @@ export default function Footer() {
       <div className="lp-foot-bar">
         <div className="lp-wrap">
           <p>© CampusCast · Made for students, by students.</p>
-          <nav aria-label="Legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+          <nav aria-label="Legal"><a className="lp-foot-contact" href={CONTACT}><Mail size={16} aria-hidden="true" />Contact us</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
         </div>
         {/* The name, large and faded, sized to the page width. Decoration only. */}
         <div className="lp-wrap">
