@@ -2,14 +2,9 @@
 -- Run after dashboard-6 (it uses exam_semester). Students see only their own department and section.
 
 -- ============================================================
--- Each student's section (chosen during verification, changeable from the calendar)
+-- Each student's section (chosen at sign-in, on the verification form, or on the account page)
 -- ============================================================
-alter table public.profiles add column if not exists section text;
-do $$ begin
-  if not exists (select 1 from pg_constraint where conname = 'profiles_section_check') then
-    alter table public.profiles add constraint profiles_section_check check (section is null or char_length(section) between 1 and 4);
-  end if;
-end $$;
+-- The profiles.section column already exists (dashboard-1). Sections here are letters A to F, matched to the routine.
 
 -- Works while the ID check is still pending: the section is picked on the verification form.
 create or replace function public.set_my_section(p_section text) returns void
