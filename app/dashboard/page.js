@@ -72,9 +72,9 @@ export default async function Home({ searchParams }) {
         </div>
       </div>
 
-      <TodayStrip today={todayInfo.today} items={todayInfo.items} next={todayInfo.next} />
-
       <Suspense fallback={null}><FeedFilters clubs={clubs || []} categories={HOME_CATEGORIES} /></Suspense>
+
+      <TodayStrip today={todayInfo.today} items={todayInfo.items} next={todayInfo.next} />
 
       {error && <p className="form-msg err" role="alert">Could not load notices: {error.message}</p>}
       {examMode && exams.error && <p className="form-msg err" role="alert">Could not load examination notices: {exams.error.message}</p>}
