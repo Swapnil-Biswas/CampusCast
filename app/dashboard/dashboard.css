@@ -601,3 +601,4 @@ button.chip:hover:not(:disabled), label.chip:hover, a.chip:hover, .checks label:
 .today-next small { opacity: .8; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
 .today-next b { font-family: var(--font-d); font-size: 16px; }
 .today-next span { font-size: 13px; opacity: .9; }
+.today-scroll { max-height: 360px; overflow-y: auto; padding-right: 4px; }
