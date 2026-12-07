@@ -33,9 +33,9 @@ export default async function Home({ searchParams }) {
         </div>
       </div>
 
-      <RecentFound items={recent} />
-
       <Suspense fallback={null}><FeedFilters clubs={clubs || []} /></Suspense>
+
+      <RecentFound items={recent} />
 
       {error && <p className="form-msg err" role="alert">Could not load notices: {error.message}</p>}
 
