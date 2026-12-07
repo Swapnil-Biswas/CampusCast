@@ -1,9 +1,10 @@
 "use client";
 import useSidebar from "./useSidebar";
+import Tour, { TOUR_EVENT } from "./Tour";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, Menu, RotateCcw, Search, X } from "lucide-react";
+import { CircleHelp, LogOut, Menu, RotateCcw, Search, X } from "lucide-react";
 import { NAV, ROLE_LABEL, shortBranch } from "../../lib/dash/meta";
 import { NAV_ICONS } from "./icons";
 import NotificationBell from "./Bell";
@@ -60,11 +61,14 @@ export default function Shell({ user, unread, children }) {
             <Search size={18} />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search notices, exams, deadlines…" aria-label="Search notices" />
           </form>
+          <button type="button" className="icon-btn" onClick={() => window.dispatchEvent(new Event(TOUR_EVENT))} aria-label="Take the tour" title="Take the tour"><CircleHelp size={20} /></button>
           <NotificationBell userId={user.id} initialUnread={unread} />
           <Link href="/dashboard/profile" className="avatar sm" aria-label="Your profile">{user.photo ? <img src={user.photo} alt="" style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }} /> : (user.name || "?").slice(0, 1).toUpperCase()}</Link>
         </header>
         <main className="dash-main" id="main">{children}</main>
       </div>
+
+      <Tour userId={user.id} />
 
       <nav className="tabbar" aria-label="Quick navigation">
         {tabs.map((href) => {
