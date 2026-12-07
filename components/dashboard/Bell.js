@@ -58,7 +58,7 @@ export default function NotificationBell({ userId, initialUnread }) {
   return (
     <div className="bell" ref={box}>
       <button className="icon-btn" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        {unread ? <BellRing size={20} /> : <Bell size={20} />}
+        <Bell size={21} strokeWidth={2} />
         {unread > 0 && <span className="bell-count">{unread > 99 ? "99+" : unread}</span>}
       </button>
 
