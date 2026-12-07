@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "../../lib/supabase/server";
 import { NOT_CONFIGURED_MESSAGE } from "../../lib/supabase/config";
 import { BRANCHES, YEARS, parseStudentEmail } from "../../lib/college";
+import { SECTIONS } from "../../lib/routine/routine";
 
 const MAX_BYTES = 4 * 1024 * 1024;
 const TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
@@ -21,8 +22,9 @@ export async function submitVerification(_prev, formData) {
   const fullName = String(formData.get("full_name") || "").trim();
   let branch = String(formData.get("branch") || "");
   const year = Number(formData.get("year"));
+  const section = String(formData.get("section") || "").toUpperCase();
   const front = formData.get("id_front");
-  const values = { fullName, branch, year: year || "" };
+  const values = { fullName, branch, year: year || "", section };
 
   const supabase = await createClient();
   if (!supabase) return { error: NOT_CONFIGURED_MESSAGE, values };
@@ -64,6 +66,8 @@ export async function submitVerification(_prev, formData) {
     p_usn: fromEmail?.usn ?? null,
   });
   if (error) return { error: error.message, values };
+  // The section is saved on the profile, so the class routine can show the right classes.
+  if (SECTIONS.includes(section)) await supabase.rpc("set_my_section", { p_section: section });
 
   redirect("/verify");
 }
