@@ -1,4 +1,5 @@
 import Words from "./Words";
+import Footer from "./Footer";
 import { ArrowRight } from "lucide-react";
 
 export default function Join() {
@@ -19,14 +20,7 @@ export default function Join() {
          </div>
         </div>
       </section>
-      <footer className="lp-foot">
-        <div className="lp-wrap lp-foot-in">
-          <b className="logo"><img src="/logo.png" alt="" width="36" height="36" className="brand-mark" />Campus<i>Cast</i></b>
-          <p>Smart campus announcements. Filtered by department, year, club and urgency.</p>
-          <nav aria-label="Footer"><a href="#modules">Features</a><a href="#how">How it works</a><a href="#urgency">Urgency</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></nav>
-        </div>
-        <p className="lp-foot-fine">© CampusCast · Made for students, by students.</p>
-      </footer>
+      <Footer />
     </>
   );
 }
