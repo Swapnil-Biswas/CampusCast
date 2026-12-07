@@ -15,10 +15,13 @@ export default async function DashboardLayout({ children }) {
     // Heads of department / cluster heads get the "Exam approvals" menu item. (No error if the column is not there yet.)
     isAdmin ? supabase.from("profiles").select("approver_depts").eq("id", user.id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
+  // The profile photo, if they added one. No error (and no photo) before dashboard-28 has been run.
+  const { data: mine } = await supabase.from("student_details").select("photo_path").eq("user_id", user.id).maybeSingle();
+  const { data: photo } = mine?.photo_path ? await supabase.storage.from("avatars").createSignedUrl(mine.photo_path, 3600) : { data: null };
   return (
     <Shell
       unread={count || 0}
-      user={{ id: user.id, name: profile.full_name || user.email, branch: profile.branch, year: profile.year, role: profile.role, leadsClub: (led || []).length > 0, approver: (ap?.approver_depts || []).length > 0 }}
+      user={{ id: user.id, name: profile.full_name || user.email, branch: profile.branch, year: profile.year, role: profile.role, leadsClub: (led || []).length > 0, approver: (ap?.approver_depts || []).length > 0, photo: photo?.signedUrl || null }}
     >
       {!profile.section && <SectionBanner />}
       {children}

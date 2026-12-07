@@ -1,0 +1,10 @@
+.profile section { margin: 0 0 30px; }
+.profile h2 { font-size: 20px; margin: 0 0 12px; font-family: var(--font-d); }
+.profile .part { font-size: 15px; margin: 4px 0 -6px; }
+.profile .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.profile .field input { width: 100%; min-width: 0; }
+.profile .college { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 18px; margin: 0; }
+.profile .college dt { opacity: .65; }
+.profile .college dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.photo-row { display: flex; align-items: center; gap: 16px; }
+.photo { width: 96px; height: 96px; flex: none; border-radius: 50%; object-fit: cover; display: grid; place-items: center; background: var(--mustard); color: var(--ink); font: 800 36px var(--font-d); }
