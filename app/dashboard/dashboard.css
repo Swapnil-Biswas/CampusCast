@@ -132,7 +132,8 @@
 .seg button.on { background: var(--c); color: var(--ink); font-weight: 700; }
 .sel { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
 .sel span { opacity: .65; }
-.sel select, .field select, .field input, .field textarea { font: inherit; color: inherit; background: var(--card); border: 1.5px solid var(--line); border-radius: 10px; padding: 7px 10px; }
+.sel select, .sel input, .field select, .field input, .field textarea { font: inherit; color: inherit; background: var(--card); border: 1.5px solid var(--line); border-radius: 10px; padding: 7px 10px; }
+.sel input:focus, .sel select:focus { outline: none; border-color: var(--clay); }
 .link-btn { color: var(--clay); font-weight: 600; }
 
 /* notice card */
