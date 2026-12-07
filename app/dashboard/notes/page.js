@@ -83,8 +83,6 @@ export default async function Notes({ searchParams }) {
         <div><h1>Notes &amp; previous papers</h1><p>Old question papers and notes shared by seniors. Pick your year, semester, exam and course.</p></div>
         <Link className="btn" href={uploadHref}><Upload size={16} /> Upload {tab === "notes" ? "notes" : "a paper"}</Link>
       </div>
-      <Tabs tabs={TABS} current={tab} base="/dashboard/notes" />
-
       {tab !== "mine" && yr && DRIVE_FOLDERS[yr]?.url && (
         <section className="banner" aria-label="Google Drive folder" style={{ marginBottom: 16 }}>
           <h2>{DRIVE_FOLDERS[yr].label}</h2>
@@ -92,6 +90,8 @@ export default async function Notes({ searchParams }) {
           <a className="btn" href={DRIVE_FOLDERS[yr].url} target="_blank" rel="noopener noreferrer">Open the Drive folder</a>
         </section>
       )}
+
+      <Tabs tabs={TABS} current={tab} base="/dashboard/notes" />
 
       {tab !== "mine" && (
         <section className="pp-filters" aria-label="Find">
