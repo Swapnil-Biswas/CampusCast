@@ -61,7 +61,7 @@ export default function Footer() {
           <div className="lp-foot-end">
             <a className="lp-foot-signin" href="/signin">Sign in to your feed <ArrowRight size={16} aria-hidden="true" /></a>
             <p>BMS Institute of Technology<br />and Management<br />Yelahanka, Bengaluru</p>
-            <b className="logo"><img src="/logo.png" alt="" width="36" height="36" className="brand-mark" />Campus<i>Cast</i></b>
+            <img src="/logo.png" alt="CampusCast" width="72" height="72" className="lp-foot-logo" />
           </div>
         </div>
       </div>
@@ -69,6 +69,18 @@ export default function Footer() {
         <div className="lp-wrap">
           <p>© CampusCast · Made for students, by students.</p>
           <nav aria-label="Legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+        </div>
+        {/* The name, large and faded, sized to the page width. Decoration only. */}
+        <div className="lp-wrap">
+          <svg className="lp-wordmark" viewBox="0 0 1000 178" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="lp-word-fade" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0.1" stopColor="#f6efe0" stopOpacity="0.2" />
+                <stop offset="1" stopColor="#f6efe0" stopOpacity="0.02" />
+              </linearGradient>
+            </defs>
+            <text x="0" y="145" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="url(#lp-word-fade)">CampusCast</text>
+          </svg>
         </div>
       </div>
     </footer>
