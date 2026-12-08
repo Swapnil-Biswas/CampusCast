@@ -60,7 +60,7 @@ export default function OpportunityEditor({ spec, post, noun, backHref, saveActi
     show(await statusAction({ id: post.id, status: "draft" }), "Taken back to a draft. Students cannot see it now.");
   });
   const remove = () => {
-    if (!window.confirm(`Delete this ${noun} draft? This cannot be undone.`)) return;
+    if (!window.confirm(published ? `Delete this ${noun} permanently? Students will stop seeing it straight away. This cannot be undone.` : `Delete this ${noun} draft? This cannot be undone.`)) return;
     start(async () => {
       const r = await removeAction(post.id);
       if (r?.error) show(r, ""); else router.push(backHref);
@@ -95,7 +95,10 @@ export default function OpportunityEditor({ spec, post, noun, backHref, saveActi
           <>
             <h2>Live</h2>
             <p>Verified students can see this {noun}. Taking it back to a draft hides it again.</p>
-            <button className="btn-s" type="button" disabled={pending} onClick={takeBack}>Take back to draft</button>
+            <div className="notice-actions">
+              <button className="btn-s" type="button" disabled={pending} onClick={takeBack}>Take back to draft</button>
+              <button className="btn-s ghost" type="button" disabled={pending} onClick={remove}>Delete permanently</button>
+            </div>
           </>
         ) : (
           <>

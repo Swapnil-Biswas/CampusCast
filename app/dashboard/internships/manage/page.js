@@ -1,9 +1,10 @@
 import Link from "next/link";
+import OpportunityDeleteButton from "../../../../components/dashboard/OpportunityDeleteButton";
 import OpportunityReader from "../../../../components/dashboard/OpportunityReader";
 import { requireVerified } from "../../../../lib/dash/ctx";
 import { KINDS } from "../../../../lib/opportunities/kinds";
 import { fmtDay } from "../../../../lib/opportunities/core";
-import { createInternshipDraft } from "../actions";
+import { createInternshipDraft, removeInternship } from "../actions";
 import FoundInternships from "../../../../components/dashboard/FoundInternships";
 import { trustScore } from "../../../../lib/internships/trust";
 import { knownCompanies } from "../../../../lib/internships/known";
@@ -52,6 +53,7 @@ export default async function ManageInternships({ searchParams }) {
               {p.organiser && <span className="audience">{p.organiser}</span>}{" "}
               <span className="pill soft" style={{ "--c": p.status === "published" ? "#7fb48a" : "#d9c8a8" }}>{p.status === "published" ? "Published" : "Draft"}</span>{" "}
               <span className="audience">{p.deadline ? `Apply by ${fmtDay(p.deadline)}` : "No deadline yet"}</span>
+              <OpportunityDeleteButton compact id={p.id} title={p.title} published={p.status === "published"} noun="internship" removeAction={removeInternship} />
             </li>
           ))}
         </ul>
