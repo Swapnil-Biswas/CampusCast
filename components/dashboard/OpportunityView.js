@@ -10,8 +10,10 @@ const deadlineMs = (d) => Date.parse(`${d}T23:59:59+05:30`);
 const isImage = (p) => String(p.source_mime || "").startsWith("image/");
 const isPdf = (p) => p.source_mime === "application/pdf";
 // An internship the finder found and an admin published (dashboard-34).
-const FOUND_ON = { unstop: "Found on Unstop", greenhouse: "From the company's job board", lever: "From the company's job board", ashby: "From the company's job board" };
-const foundPill = (p) => FOUND_ON[p.source] && <span className="pill soft" style={{ "--c": "#7fb48a" }}>{FOUND_ON[p.source]} · checked by an admin</span>;
+// Research the finder found (dashboard-35) also shows its trust score.
+const FOUND_ON = { unstop: "Found on Unstop", greenhouse: "From the company's job board", lever: "From the company's job board", ashby: "From the company's job board", page: "From the official programme page" };
+const isResearch = (p) => "mentor_name" in p;   // only research posts have this column
+const foundPill = (p) => FOUND_ON[p.source] && <span className="pill soft" style={{ "--c": "#7fb48a" }}>{FOUND_ON[p.source]} · checked by an admin{isResearch(p) && p.trust_score ? ` · trust ${p.trust_score}/100` : ""}</span>;
 
 function status(p, now) {
   if (!p.deadline) return { text: "No fixed deadline", color: "#d9c8a8" };
