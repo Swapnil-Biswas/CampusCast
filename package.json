@@ -17,6 +17,7 @@
     "test:opportunities": "node --test \"tests/opportunities/*.test.mjs\"",
     "test:college": "node --test \"tests/college/*.test.mjs\"",
     "test:research": "node --test \"tests/research/*.test.mjs\"",
+    "test:dash": "node --test \"tests/dash/*.test.mjs\"",
     "test:internships": "node --test \"tests/internships/*.test.mjs\"",
     "test:mentorship-db": "node supabase/tests/runtest.mjs supabase/tests/stage15.mjs dashboard-15-mentorship.sql",
     "test:mentor-listing-db": "node supabase/tests/runtest.mjs supabase/tests/stage19.mjs dashboard-15-mentorship.sql dashboard-19-mentor-listing.sql dashboard-20-mentor-from-profile.sql dashboard-21-college-email-formats.sql",
