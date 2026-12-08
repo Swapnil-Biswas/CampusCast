@@ -7,6 +7,8 @@ import { organiserLine } from "../../../lib/hackathons/organiser";
 import { registrationClock, SOURCE_NAMES, stillListed } from "../../../lib/hackathons/finder";
 import Countdown from "../../../components/dashboard/Countdown";
 import { InterestButton } from "../../../components/dashboard/OfficialActions";
+import SafeImg from "../../../components/dashboard/SafeImg";
+import { foundImage } from "../../../lib/hackathons/images";
 
 export const metadata = { title: "Hackathons" };
 const MODES = { online: "Online", offline: "On campus", hybrid: "Hybrid" };
@@ -78,8 +80,8 @@ export default async function Hackathons({ searchParams }) {
           const canRegister = h.link && ["open", "closing"].includes(p.key);
           return (
             <article key={h.id} className={`notice hk-card${["ended", "cancelled"].includes(p.key) ? " over" : ""}`} style={{ "--u": PHASE_COLOR[p.key] }}>
-              {poster ? <Link className="hk-thumb" href={`/dashboard/hackathons/${h.id}`} tabIndex={-1} aria-hidden="true"><img src={`/api/hackathons/file/${poster.id}`} alt="" loading="lazy" /></Link>
-                : h.details?.finder?.image && <Link className="hk-thumb" href={`/dashboard/hackathons/${h.id}`} tabIndex={-1} aria-hidden="true"><img src={h.details.finder.image} alt="" loading="lazy" referrerPolicy="no-referrer" /></Link>}
+              {poster ? <Link className="hk-thumb" href={`/dashboard/hackathons/${h.id}`} tabIndex={-1} aria-hidden="true"><SafeImg box=".hk-thumb" src={`/api/hackathons/file/${poster.id}`} alt="" loading="lazy" /></Link>
+                : foundImage(h) && <Link className="hk-thumb" href={`/dashboard/hackathons/${h.id}`} tabIndex={-1} aria-hidden="true"><SafeImg box=".hk-thumb" src={foundImage(h)} alt="" loading="lazy" referrerPolicy="no-referrer" /></Link>}
               <div className="hk-body">
                 <div className="notice-top">
                   <span className="pill soft hk-phase" style={{ "--c": PHASE_COLOR[p.key] }}>{p.label}</span>

@@ -11,6 +11,8 @@ import Countdown from "../../../../components/dashboard/Countdown";
 import ScheduleTimeline from "../../../../components/dashboard/ScheduleTimeline";
 import CopyButton from "../../../../components/dashboard/CopyButton";
 import { InterestButton } from "../../../../components/dashboard/OfficialActions";
+import SafeImg from "../../../../components/dashboard/SafeImg";
+import { foundImage } from "../../../../lib/hackathons/images";
 
 const MODES = { online: "Online", offline: "On campus", hybrid: "Hybrid" };
 const PHASE_COLOR = { live: "#2f7a4a", open: "#7fb48a", closing: "#f3b63f", upcoming: "#8ec5d6", closed: "#d9c8a8", ended: "#d9c8a8", cancelled: "#e8603c" };
@@ -63,7 +65,7 @@ export default async function HackathonDetail({ params }) {
 
       <section className="hk-hero">
         {poster ? <a className="hk-poster" href={`/api/hackathons/file/${poster.id}`} target="_blank" rel="noopener noreferrer" aria-label="Open the poster"><img src={`/api/hackathons/file/${poster.id}`} alt={`Poster of ${h.title}`} /></a>
-          : h.details?.finder?.image && <a className="hk-poster" href={h.source_url || h.details.finder.image} target="_blank" rel="noopener noreferrer" aria-label="Open the listing"><img src={h.details.finder.image} alt={`Banner of ${h.title}`} referrerPolicy="no-referrer" /></a>}
+          : foundImage(h) && <a className="hk-poster" href={h.source_url || foundImage(h)} target="_blank" rel="noopener noreferrer" aria-label="Open the listing"><SafeImg box=".hk-poster" src={foundImage(h)} alt={`Banner of ${h.title}`} referrerPolicy="no-referrer" /></a>}
         <div className="hk-hero-main">
           <div className="notice-top">
             <span className="pill soft hk-phase" style={{ "--c": PHASE_COLOR[p.key] }}>{p.label}</span>
