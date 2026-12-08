@@ -396,7 +396,7 @@
 .lp > .lp-sec { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
 .lp > .lp-sec > .lp-wrap { width: 100%; }
 .lp > .lp-sec > .lp-meet-feed { margin-top: 48px; }
-.lp > .lp-join { min-height: 0; padding: 170px 0 44px; overflow-x: clip; }
+.lp > .lp-join { min-height: 0; padding: 150px 0 130px; overflow-x: clip; }
 .lp-tickers { padding: 56px 0; margin: 0; background: var(--cream); }
 
 @media (max-width: 600px) {
