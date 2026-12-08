@@ -6,6 +6,7 @@ import { aiConfig } from "../../../../lib/exams/config";
 import { sniffFile } from "../../../../lib/exams/pdf";
 import { STALE_PROCESSING_MS } from "../../../../lib/exams/constants";
 import { clean } from "../../../../lib/exams/normalize";
+import { adminClient } from "../../../../lib/supabase/admin";
 import { isUuid, validateDecision, validateNotice, validateRows } from "../../../../lib/exams/validate";
 
 const BUCKET = "exam-pdfs";
@@ -167,6 +168,23 @@ export async function setExamAccess({ userId, uploadDepts, approveDepts }) {
   if (a.error) return { error: message(a.error) };
   const b = await supabase.rpc("set_approver_depts", { p_user: userId, p_depts: list(approveDepts) });
   if (b.error) return { error: message(b.error) };
+  return { ok: true };
+}
+
+// Delete an exam notice for good, at any stage: its exams, documents, history and stored files.
+// The database decides who may (exam_notice_delete: the notice's department admins, approvers or a super admin)
+// and returns the file paths. Those are removed with the server key, because a published file may have been
+// uploaded by someone else and the storage rules only let its uploader remove it.
+export async function deleteNotice(noticeId) {
+  const { supabase } = await requireAdmin();
+  if (!UUID.test(String(noticeId))) return { error: "Invalid request." };
+  const { data: paths, error } = await supabase.rpc("exam_notice_delete", { p_id: noticeId });
+  if (error) {
+    // The database file for this has not been run yet: drafts can still be removed the old way.
+    if (error.code === "PGRST202") return removeUpload(noticeId);
+    return { error: message(error) };
+  }
+  if (paths?.length) await (adminClient() || supabase).storage.from(BUCKET).remove(paths);
   return { ok: true };
 }
 
