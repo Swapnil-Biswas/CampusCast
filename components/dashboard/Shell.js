@@ -1,14 +1,16 @@
 "use client";
 import useSidebar from "./useSidebar";
 import Tour, { TOUR_EVENT } from "./Tour";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CircleHelp, Globe, LogOut, Menu, RotateCcw, Search, X } from "lucide-react";
+import { CircleHelp, Globe, LogOut, Menu, MessageCircle, RotateCcw, Search, X } from "lucide-react";
 import { NAV, ROLE_LABEL, shortBranch } from "../../lib/dash/meta";
 import { NAV_ICONS } from "./icons";
 import NotificationBell from "./Bell";
 import { signOut } from "../../app/auth/actions";
+import { suggestPeople } from "../../app/dashboard/people-search-actions";
+import PersonAvatar from "./PersonAvatar";
 
 export default function Shell({ user, unread, children }) {
   const path = usePathname();
@@ -17,7 +19,25 @@ export default function Shell({ user, unread, children }) {
   const [q, setQ] = useState("");
   // Phones: a short placeholder, so "Search" isn't cut to "Searc".
   const [narrow, setNarrow] = useState(false);
-  useEffect(() => setOpen(false), [path]);
+  // People suggestions under the search box as a name is typed, like searching for an account in an app.
+  const [people, setPeople] = useState([]);
+  const [suggest, setSuggest] = useState(false);
+  const searchBox = useRef(null);
+  useEffect(() => { setOpen(false); setSuggest(false); }, [path]);
+  useEffect(() => {
+    const t = q.trim();
+    if (t.length < 2) { setPeople([]); return; }
+    let alive = true;
+    const timer = setTimeout(async () => {
+      try { const r = await suggestPeople(t); if (alive) setPeople(r || []); } catch { if (alive) setPeople([]); }
+    }, 250);
+    return () => { alive = false; clearTimeout(timer); };
+  }, [q]);
+  useEffect(() => {
+    const close = (e) => { if (searchBox.current && !searchBox.current.contains(e.target)) setSuggest(false); };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, []);
   useEffect(() => {
     const m = window.matchMedia("(max-width: 480px)");
     const on = () => setNarrow(m.matches);
@@ -32,7 +52,7 @@ export default function Shell({ user, unread, children }) {
   const tabs = ["/dashboard", "/dashboard/calendar", "/dashboard/connect", "/dashboard/notes", "/dashboard/saved"];
 
   const side = useSidebar();
-  const search = (e) => { e.preventDefault(); router.push(`/dashboard?q=${encodeURIComponent(q.trim())}`); };
+  const search = (e) => { e.preventDefault(); setSuggest(false); router.push(`/dashboard?q=${encodeURIComponent(q.trim())}`); };
 
   return (
     <div className="dash">
@@ -65,9 +85,30 @@ export default function Shell({ user, unread, children }) {
       <div className="dash-body">
         <header className="dash-top">
           <button className="icon-btn dash-burger" aria-label="Open menu" onClick={() => setOpen(true)}><Menu size={22} /></button>
-          <form className="dash-search" onSubmit={search} role="search">
+          <form className="dash-search" onSubmit={search} role="search" ref={searchBox}>
             <Search size={18} />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={narrow ? "Search" : "Search notices, exams, deadlines…"} aria-label="Search notices" />
+            <input value={q} onChange={(e) => { setQ(e.target.value); setSuggest(true); }} onFocus={() => setSuggest(true)}
+              onKeyDown={(e) => { if (e.key === "Escape") setSuggest(false); }}
+              placeholder={narrow ? "Search" : "Search people, notices, exams…"} aria-label="Search people and notices"
+              aria-expanded={suggest && q.trim().length >= 2} aria-controls="search-suggest" autoComplete="off" />
+            {suggest && q.trim().length >= 2 && (
+              <div className="search-suggest" id="search-suggest" role="listbox" aria-label="People">
+                <p className="ss-head">People</p>
+                {!people.length && <p className="ss-none">No one named “{q.trim()}” has shared a profile yet.</p>}
+                {people.map((p) => {
+                  const inner = (<><PersonAvatar name={p.name} url={p.photo} /><span><b>{p.name || "No name yet"}</b><small>{[p.facts, p.headline].filter(Boolean).join(" · ") || "Details not added yet"}{p.href ? "" : " · no shared profile"}</small></span></>);
+                  return (
+                    <div key={p.id} className="ss-item">
+                      {p.href
+                        ? <Link href={p.href} className="ss-row" role="option" aria-selected="false" onClick={() => setSuggest(false)}>{inner}</Link>
+                        : <div className="ss-row off" role="option" aria-selected="false" aria-disabled="true">{inner}</div>}
+                      {p.message && <Link href={p.message} className="ss-msg" aria-label={`Message ${p.name || "them"}`} title="Message" onClick={() => setSuggest(false)}><MessageCircle size={18} /></Link>}
+                    </div>
+                  );
+                })}
+                <button type="submit" className="ss-all"><Search size={15} /> See all results for “{q.trim()}”</button>
+              </div>
+            )}
           </form>
           <a href="/" className="icon-btn dash-web" aria-label="Visit the website" title="Visit the website"><Globe size={20} /></a>
           <button type="button" className="icon-btn" onClick={() => window.dispatchEvent(new Event(TOUR_EVENT))} aria-label="Take the tour" title="Take the tour"><CircleHelp size={20} /></button>
