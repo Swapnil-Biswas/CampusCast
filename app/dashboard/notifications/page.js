@@ -17,7 +17,7 @@ export default async function Notifications({ searchParams }) {
     supabase.from("push_subscriptions").select("id", { count: "exact", head: true }).eq("user_id", user.id),
     supabase.rpc("my_outbox_summary"),
   ]);
-  const p = { email: true, push: false, digest: true, urgent_overrides_quiet: true, messages: true, quiet_start: null, quiet_end: null, ...(prefs || {}) };
+  const p = { email: true, push: false, digest: true, urgent_overrides_quiet: true, messages: true, clubs: true, quiet_start: null, quiet_end: null, ...(prefs || {}) };
   const sent = (ch) => (sums || []).filter((s) => s.channel === ch && s.status === "sent").reduce((a, s) => a + s.n, 0);
   const unread = (items || []).filter((n) => !n.read_at).length;
 

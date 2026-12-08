@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink, FileText, Globe, Mail, MapPin, MessageCircle, Pencil, Phone, Share2 } from "lucide-react";
+import { ArrowLeft, ClipboardList, ExternalLink, FileText, Globe, ListChecks, Mail, MapPin, MessageCircle, Pencil, Phone, Plus, Share2 } from "lucide-react";
 import { getPublisher } from "../../../../lib/dash/ctx";
 import { isUuid } from "../../../../lib/hackathons/validate";
 import { fmtDateTime, fmtRange, formatRupees, telLink, waLink } from "../../../../lib/hackathons/status";
@@ -8,6 +8,7 @@ import { organiserLine } from "../../../../lib/hackathons/organiser";
 import { eventPhase } from "../../../../lib/events/status";
 import { categoryLabel } from "../../../../lib/events/categories";
 import { legacyPosters } from "../../../../lib/events/posters";
+import { formIsOpen, statusLabel } from "../../../../lib/clubs/meta";
 import Countdown from "../../../../components/dashboard/Countdown";
 import ScheduleTimeline from "../../../../components/dashboard/ScheduleTimeline";
 import { RsvpButtons } from "../../../../components/dashboard/OfficialActions";
@@ -27,6 +28,9 @@ export default async function EventDetail({ params }) {
   if (!e) notFound();
   // The posters are a separate query, so the page still opens before dashboard-13 has been run.
   const { data: docs } = await supabase.from("event_documents").select("id, mime_type, created_at").eq("event_id", id).order("created_at");
+  // Registration on CampusCast (dashboard-33). Also a separate query, so the page opens before that file has been run.
+  const { data: regForm } = await supabase.from("club_forms").select("id, status, closes_at").eq("event_id", id).maybeSingle();
+  const { data: myReg } = regForm ? await supabase.from("club_form_responses").select("status").eq("form_id", regForm.id).eq("user_id", user.id).maybeSingle() : { data: null };
   const status = e.status || "published";
   const canManage = isAdmin || (ledClubs || []).some((c) => c.id === e.club_id) || (e.created_by === user.id && (ledClubs || []).length > 0);
   if (status === "draft" && !canManage) notFound();
@@ -74,9 +78,16 @@ export default async function EventDetail({ params }) {
             {upcoming && <Remind kind="event" refId={e.id} title={e.title} url={`/dashboard/events/${e.id}`} at={e.starts_at} />}
             {p.over && status === "published" && <span className="inline-msg">{c.going} said going · {c.interested} were interested</span>}
           </div>
-          {regOpen && e.link && <p className="inline-msg">Interested and Going do not register you. <a href={e.link} target="_blank" rel="noopener noreferrer">Register on the organisers&apos; form</a>.</p>}
+          {regForm && (myReg
+            ? <p className="inline-msg"><span className="pill soft" style={{ "--c": myReg.status === "registered" ? "#7fb48a" : "#f3b63f" }}>{statusLabel(myReg.status, "event")}</span> <Link href={`/dashboard/clubs/forms/${regForm.id}`}>See your registration</Link></p>
+            : open && formIsOpen(regForm) && <p className="inline-msg">Interested and Going do not register you. Press Register on CampusCast to take a place.</p>)}
+          {!regForm && regOpen && e.link && <p className="inline-msg">Interested and Going do not register you. <a href={e.link} target="_blank" rel="noopener noreferrer">Register on the organisers&apos; form</a>.</p>}
           <div className="notice-actions">
-            {regOpen && e.link && <a className="btn-s clay" href={e.link} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} /> Register</a>}
+            {regForm && !myReg && open && formIsOpen(regForm) && <Link className="btn-s clay" href={`/dashboard/clubs/forms/${regForm.id}`}><ClipboardList size={16} /> Register on CampusCast</Link>}
+            {canManage && (regForm
+              ? <Link className="btn-s" href={`/dashboard/clubs/forms/${regForm.id}/entries`}><ListChecks size={16} /> Registrations</Link>
+              : <Link className="btn-s" href={`/dashboard/clubs/forms/new?event=${e.id}`}><Plus size={16} /> Take registrations here</Link>)}
+            {regOpen && e.link && <a className={regForm ? "btn-s" : "btn-s clay"} href={e.link} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} /> Register</a>}
             {e.website_url && <a className="btn-s" href={e.website_url} target="_blank" rel="noopener noreferrer"><Globe size={16} /> Website</a>}
             {status === "published" && <a className="btn-s" href={`https://wa.me/?text=${encodeURIComponent(share)}`} target="_blank" rel="noopener noreferrer"><Share2 size={16} /> Share on WhatsApp</a>}
             {canManage && <Link className="btn-s" href={`/dashboard/events/manage/${e.id}`}><Pencil size={14} /> Edit</Link>}

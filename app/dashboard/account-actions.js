@@ -54,7 +54,7 @@ export async function savePrefs(v) {
   const hr = (x) => (x === "" || x == null ? null : Math.min(23, Math.max(0, Number(x))));
   const qs = hr(v.quiet_start), qe = hr(v.quiet_end);
   const { error } = await supabase.from("notification_prefs").upsert({
-    user_id: user.id, in_app: true, email: !!v.email, push: !!v.push, digest: !!v.digest, urgent_overrides_quiet: !!v.urgent_overrides_quiet, messages: v.messages !== false,
+    user_id: user.id, in_app: true, email: !!v.email, push: !!v.push, digest: !!v.digest, urgent_overrides_quiet: !!v.urgent_overrides_quiet, messages: v.messages !== false, clubs: v.clubs !== false,
     quiet_start: qs != null && qe != null ? qs : null, quiet_end: qs != null && qe != null ? qe : null,
   }, { onConflict: "user_id" });
   if (error) return fail(error);
