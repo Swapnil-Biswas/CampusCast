@@ -14,10 +14,10 @@ test("what the student filled in wins over the email", () => {
   assert.equal(branchYear("AI & Machine Learning", 2, { branch: "Computer Science & Engineering", year: 3 }), "AI&ML · Year 2");
 });
 
-test("a profile not filled in yet is guessed from the email, and says so", () => {
-  assert.equal(branchYear(null, null, guessFromEmail("25ug1bycs9906@bmsit.in", DEC_2026)), "CSE · Year 2 (guessed from email)");
-  assert.equal(branchYear(null, null, guessFromEmail("24yg1bycs999@bmsit.in", DEC_2026)), "CSE · Year 3 (guessed from email)");
-  assert.equal(branchYear("Civil Engineering", null, guessFromEmail("1by23cv238@bmsit.in", DEC_2026)), "Civil · Year 4 (guessed from email)");
+test("a profile not filled in yet is filled from the email, with no extra label", () => {
+  assert.equal(branchYear(null, null, guessFromEmail("25ug1bycs9906@bmsit.in", DEC_2026)), "CSE · Year 2");
+  assert.equal(branchYear(null, null, guessFromEmail("24yg1bycs999@bmsit.in", DEC_2026)), "CSE · Year 3");
+  assert.equal(branchYear("Civil Engineering", null, guessFromEmail("1by23cv238@bmsit.in", DEC_2026)), "Civil · Year 4");
 });
 
 test("with nothing filled in and no student email, it says so instead of a stray dot and Y", () => {

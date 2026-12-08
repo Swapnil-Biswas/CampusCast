@@ -18,7 +18,7 @@ export default async function People({ searchParams }) {
   const ids = (rows || []).map((r) => r.id);
   const { data: types } = ids.length ? await supabase.from("profiles").select("id,person_type").in("id", ids) : { data: [] };
   const typeOf = new Map((types || []).map((t) => [t.id, t.person_type]));
-  // Branch and year not filled in yet are guessed from the college email (shown as a guess).
+  // Branch and year not filled in yet are guessed from the college email.
   const data = (rows || []).map((r) => ({ ...r, person_type: typeOf.get(r.id), guess: r.branch && r.year ? null : guessFromEmail(r.email) }));
 
   // Exam notice access for everyone who is an admin (kept separate from the search above).
