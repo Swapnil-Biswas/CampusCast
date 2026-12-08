@@ -10,7 +10,8 @@
 
 /* Phones: wrap instead of scrolling sideways. The urgency buttons take a full line, then the boxes sit two per line. */
 @media (max-width: 600px) {
-  .dash .filters[aria-label="Filter notices"] { flex-wrap: wrap; overflow-x: visible; }
+  /* Wrapped onto several lines it would cover much of a phone screen if it stayed pinned, so it scrolls away. */
+  .dash .filters[aria-label="Filter notices"] { flex-wrap: wrap; overflow-x: visible; position: static; }
   .dash .filters[aria-label="Filter notices"] > .seg { flex: 1 1 100%; display: flex; }
   .dash .filters[aria-label="Filter notices"] > .seg button { flex: 1; text-align: center; justify-content: center; }
   .dash .filters[aria-label="Filter notices"] > .sel,

@@ -13,6 +13,7 @@ import TodayStrip from "../../components/dashboard/TodayStrip";
 import { loadToday } from "../../lib/dash/today";
 import HomeWidgets from "./HomeWidgets";
 import "./board.css";
+import PeopleMatches from "../../components/dashboard/PeopleMatches";
 
 export const metadata = { title: "Home feed" };
 
@@ -20,7 +21,7 @@ const HEADINGS = Object.fromEntries(HOME_CATEGORIES.map(([v, l]) => [v, l]));
 
 export default async function Home({ searchParams }) {
   const f = readFilters(await searchParams);
-  const { supabase, user, profile } = await requireVerified();
+  const { supabase, user, profile, isAdmin, isSuper } = await requireVerified();
   const cat = f.category;
   const examMode = cat === "exam";
   const moduleMode = MODULE_KEYS.includes(cat);
@@ -77,6 +78,8 @@ export default async function Home({ searchParams }) {
       </div>
 
       <Suspense fallback={null}><FeedFilters clubs={clubs || []} categories={HOME_CATEGORIES} /></Suspense>
+
+      {f.q && <PeopleMatches supabase={supabase} q={f.q} isAdmin={isAdmin} isSuper={isSuper} me={user.id} />}
 
       {!boardMode && <TodayStrip today={todayInfo.today} items={todayInfo.items} next={todayInfo.next} />}
 
