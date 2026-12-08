@@ -1,6 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
-import { ROLE_LABEL, shortBranch } from "../../lib/dash/meta";
+import { ROLE_LABEL, branchYear } from "../../lib/dash/meta";
 import { setRole } from "../../app/dashboard/admin/actions";
 import { setPersonType } from "../../app/dashboard/connect/people-actions";
 
@@ -22,7 +22,7 @@ export default function RoleRow({ p, self }) {
   return (
     <tr>
       <td><b>{p.full_name || "(no name)"}</b><small>{p.email}</small></td>
-      <td>{shortBranch(p.branch)} · Y{p.year}</td>
+      <td>{branchYear(p.branch, p.year, p.guess)}</td>
       <td>{p.status}</td>
       <td>
         <select value={role} disabled={pending || p.status !== "verified"} aria-label={`Role for ${p.email}`} onChange={(e) => change(e.target.value)}>

@@ -3,6 +3,7 @@ import RoleRow from "../../../../components/dashboard/RoleRow";
 import ExamAccessRow from "../../../../components/dashboard/ExamAccessRow";
 import CircularAccessRow from "../../../../components/dashboard/CircularAccessRow";
 import StudyYearRow from "../../../../components/dashboard/StudyYearRow";
+import { guessFromEmail } from "../../../../lib/college";
 
 export const metadata = { title: "People & roles" };
 
@@ -17,7 +18,8 @@ export default async function People({ searchParams }) {
   const ids = (rows || []).map((r) => r.id);
   const { data: types } = ids.length ? await supabase.from("profiles").select("id,person_type").in("id", ids) : { data: [] };
   const typeOf = new Map((types || []).map((t) => [t.id, t.person_type]));
-  const data = (rows || []).map((r) => ({ ...r, person_type: typeOf.get(r.id) }));
+  // Branch and year not filled in yet are guessed from the college email (shown as a guess).
+  const data = (rows || []).map((r) => ({ ...r, person_type: typeOf.get(r.id), guess: r.branch && r.year ? null : guessFromEmail(r.email) }));
 
   // Exam notice access for everyone who is an admin (kept separate from the search above).
   const { data: depts } = await supabase.from("departments").select("name, code").eq("active", true).order("sort");
