@@ -27,7 +27,7 @@ export default async function Internships({ searchParams }) {
   return (
     <>
       <div className="page-head">
-        <div><h1>Internships</h1><p>Internships posted by verified organisers and the college. Check the stipend, duration and how to apply before you go ahead.</p></div>
+        <div><h1>Internships</h1><p>Internships posted by verified organisers and the college, and ones found online that an admin has checked. Check the stipend, duration and how to apply before you go ahead.</p></div>
         {canPost === true && <Link className="btn" href="/dashboard/internships/manage">My internship posts</Link>}
       </div>
       {canPost === true && <OpportunityReader />}

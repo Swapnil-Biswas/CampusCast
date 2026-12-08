@@ -20,7 +20,8 @@ export default async function EditInternship({ params }) {
       <div className="page-head">
         <div>
           <h1>{post.title || "Untitled internship"}</h1>
-          <p>{post.status === "published" ? "Live: verified students can see this internship." : "Draft: only you can see it until you publish it."}</p>
+          <p>{post.status === "published" ? "Live: verified students can see this internship." : post.source ? "Found online by the internship finder. Students do not see it until an admin publishes it. Check every field against the listing." : "Draft: only you can see it until you publish it."}</p>
+          {post.source && post.trust_score !== null && <p className="audience">Trust score when it was found: {post.trust_score}/100. The full reasons are on the “Post an internship” page.</p>}
         </div>
         <Link className="btn-s ghost" href="/dashboard/internships">See how students see the list</Link>
       </div>

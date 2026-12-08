@@ -703,6 +703,28 @@ button.chip:hover:not(:disabled), label.chip:hover, a.chip:hover, .checks label:
 .found-hk .fh-checks .ok svg { color: #2f7a4a; }
 .found-hk .fh-checks .bad { color: #a23b1d; }
 .found-hk .fh-checks .unknown svg { color: #b08a2e; }
+/* Internship finder (dashboard-34): the trust score bands, points and the company list */
+.found-int .fh-trust.check { background: #fbf1d9; color: #7a5a12; }
+.found-int .fh-trust.low { background: #fde8e2; color: #a23b1d; }
+.found-int .fh-checks li span { flex: 1; }
+.found-int .fi-pts { flex: none; font-size: 12px; color: var(--muted-fg); }
+.found-int .fh-checks .flag .fi-pts { color: #a23b1d; }
+.found-int .fi-low { color: #a23b1d; }
+.found-int .fi-companies { padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--card); font-size: 13.5px; }
+.found-int .fi-companies summary { cursor: pointer; font-weight: 700; }
+.found-int .fi-companies summary svg { vertical-align: -2px; }
+.found-int .fi-co-list { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; }
+.found-int .fi-co-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.found-int .fi-co-add { display: flex; flex-wrap: wrap; gap: 8px; }
+.found-int .fi-co-head { margin: 10px 0 2px; font-size: 13px; font-weight: 700; color: var(--muted-fg); }
+.found-int .fi-co-actions { display: inline-flex; gap: 6px; align-items: center; }
+.found-int .fi-co-actions select { height: 30px; padding: 0 8px; font: inherit; font-size: 12.5px; color: inherit; background: var(--card); border: 1.5px solid var(--line); border-radius: 999px; }
+.found-int .fi-kind { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #eef1f5; color: #4a5568; }
+.found-int .fi-kind.top { background: #e6eefc; color: #2b4f8f; }
+.found-int .fi-kind.yc { background: #fff0e6; color: #a04a12; }
+.found-int .fi-kind.startup { background: #efe8fb; color: #5b3a94; }
+.found-int .fi-kind.mid { background: #e6f4f4; color: #23615f; }
+.found-int .fi-co-add input, .found-int .fi-co-add select { flex: 1 1 140px; min-width: 0; height: 36px; padding: 0 12px; font: inherit; font-size: 13.5px; color: inherit; background: var(--card); border: 1.5px solid var(--line); border-radius: 999px; }
 .hk-src { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: #f6f0fa; border: 1px solid #e3d4ee; font-size: 13.5px; }
 .hk-src a { color: var(--clay); font-weight: 700; }
 .opp-card { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: start; }
