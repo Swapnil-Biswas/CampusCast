@@ -1,7 +1,9 @@
 "use client";
 import { useActionState, useState, useTransition } from "react";
-import { ChevronDown, Plus, Search, Trash2, X } from "lucide-react";
+import Link from "next/link";
+import { ChevronDown, ExternalLink, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { addClubLead, deleteClub, removeClubLead, saveClub } from "../../app/dashboard/admin/actions";
+import { CLUB_CATEGORIES, categoryLabel } from "../../lib/clubs/meta";
 import "../../app/dashboard/clubs.css";
 
 // One line per club; leads and delete show only for the club that is opened.
@@ -34,6 +36,7 @@ function NewClub() {
     <form action={action} className="club-new">
       <div className="field"><label htmlFor="cn">Name</label><input id="cn" name="name" type="text" required placeholder="e.g. Astronomy Club" /></div>
       <div className="field"><label htmlFor="cd">Description (optional)</label><input id="cd" name="description" type="text" /></div>
+      <div className="field narrow"><label htmlFor="ck">Category</label><select id="ck" name="category" defaultValue="other">{CLUB_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select></div>
       <div className="field narrow"><label htmlFor="cc">Colour</label><input id="cc" name="color" type="color" defaultValue="#e8603c" /></div>
       <button className="btn small" disabled={pending}>Add club</button>
       {state?.error && <p className="form-msg err" role="alert">{state.error}</p>}
@@ -70,7 +73,7 @@ function ClubRow({ club, isSuper, open, onToggle }) {
       <button type="button" aria-expanded={open} onClick={onToggle}>
         <i className="club-dot" style={{ background: club.color }} />
         <b>{club.name}</b>
-        <small>{count(club.followers, "follower")} · {list.length ? count(list.length, "lead") : "no lead"}</small>
+        <small>{club.category ? `${categoryLabel(club.category)} · ` : ""}{count(club.followers, "follower")} · {list.length ? count(list.length, "lead") : "no lead"}</small>
         <ChevronDown size={16} aria-hidden="true" />
       </button>
       {open && (
@@ -91,6 +94,8 @@ function ClubRow({ club, isSuper, open, onToggle }) {
             </form>
           )}
           <div className="notice-actions" style={{ margin: 0 }}>
+            {club.slug && <Link className="btn-s" href={`/dashboard/clubs/${club.slug}`}><ExternalLink size={14} /> Open page</Link>}
+            {club.slug && <Link className="btn-s" href={`/dashboard/clubs/${club.slug}/edit`}><Pencil size={14} /> Edit page</Link>}
             <button type="button" className="btn-s ghost" disabled={pending} onClick={destroy}><Trash2 size={16} /> Delete club</button>
             {msg && <span className="inline-msg" role="status">{msg}</span>}
           </div>

@@ -40,7 +40,7 @@ const b64 = (s) => { const pad = "=".repeat((4 - (s.length % 4)) % 4); const raw
 // Email, browser push, daily digest, quiet hours, and a button to prove it all works.
 export function NotifSettings({ prefs, vapidKey, emailReady, devices }) {
   const { msg, setMsg, pending, act } = useAct();
-  const [v, setV] = useState({ email: prefs.email, push: prefs.push, digest: prefs.digest, messages: prefs.messages !== false, urgent_overrides_quiet: prefs.urgent_overrides_quiet, quiet_start: prefs.quiet_start ?? "", quiet_end: prefs.quiet_end ?? "" });
+  const [v, setV] = useState({ email: prefs.email, push: prefs.push, digest: prefs.digest, messages: prefs.messages !== false, clubs: prefs.clubs !== false, urgent_overrides_quiet: prefs.urgent_overrides_quiet, quiet_start: prefs.quiet_start ?? "", quiet_end: prefs.quiet_end ?? "" });
   const [push, setPush] = useState({ state: "checking", here: false });
   const [note, setNote] = useState("");
   const set = (k, x) => { setV((o) => ({ ...o, [k]: x })); setNote(""); };
@@ -86,6 +86,7 @@ export function NotifSettings({ prefs, vapidKey, emailReady, devices }) {
           <label><span style={{ display: "inline-flex", gap: 8 }}><input type="checkbox" checked={v.email} onChange={(e) => set("email", e.target.checked)} /> <Mail size={16} /> Email for Now and Today notices and reminders{!emailReady && <small> (email sending is being set up)</small>}</span></label>
           <label><span style={{ display: "inline-flex", gap: 8 }}><input type="checkbox" checked={v.push} onChange={(e) => set("push", e.target.checked)} /> <BellRing size={16} /> Browser or phone push alerts</span></label>
           <label><span style={{ display: "inline-flex", gap: 8 }}><input type="checkbox" checked={v.messages} onChange={(e) => set("messages", e.target.checked)} /> Notices when someone messages me, and when I send a message</span></label>
+          <label><span style={{ display: "inline-flex", gap: 8 }}><input type="checkbox" checked={v.clubs} onChange={(e) => set("clubs", e.target.checked)} /> Notices when a club I follow posts an update or starts recruiting</span></label>
           <label><span style={{ display: "inline-flex", gap: 8 }}><input type="checkbox" checked={v.digest} onChange={(e) => set("digest", e.target.checked)} /> Daily digest at 7 am of everything that was not urgent</span></label>
         </fieldset>
 
