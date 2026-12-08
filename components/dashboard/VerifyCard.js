@@ -1,6 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
-import { Check, Eye, X } from "lucide-react";
+import { Check, Eye, Phone, X } from "lucide-react";
 import { idCardUrl, reviewVerification } from "../../app/dashboard/admin/actions";
 import { shortBranch } from "../../lib/dash/meta";
 import RelTime from "./RelTime";
@@ -27,6 +27,7 @@ export default function VerifyCard({ p }) {
         {p.submitted_at && <RelTime className="when" date={p.submitted_at} />}</div>
       <h3 className="notice-title">{p.full_name || "(no name)"}</h3>
       <p className="audience">{p.email} · USN {p.usn || "-"} · {shortBranch(p.branch)} · Year {p.year} · Batch {p.batch || "-"}</p>
+      {p.phone && <p className="audience"><Phone size={14} style={{ verticalAlign: "-2px" }} /> <a href={`tel:${p.phone}`}>{p.phone}</a></p>}
       {p.review_note && <p>Earlier note: {p.review_note}</p>}
       {done ? <p className="acked"><Check size={16} /> {done}</p> : (
         <>

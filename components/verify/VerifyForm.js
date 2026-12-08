@@ -7,7 +7,7 @@ import { SECTIONS } from "../../lib/routine/routine";
 
 // Phone photos are often 3-8 MB. Shrink them in the browser (longest side 1800px, JPEG)
 // before upload, so they stay well under the 4 MB limit and upload quickly.
-async function shrinkImage(file) {
+export async function shrinkImage(file) {
   if (!file.type.startsWith("image/") || file.size < 900 * 1024) return file;
   try {
     const bitmap = await createImageBitmap(file);
@@ -24,7 +24,7 @@ async function shrinkImage(file) {
   }
 }
 
-function IdPhoto({ name, label, required }) {
+export function IdPhoto({ name, label, required }) {
   const [preview, setPreview] = useState(null);
 
   const onChange = async (e) => {
