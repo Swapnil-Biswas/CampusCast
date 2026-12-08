@@ -158,3 +158,9 @@ a { color: inherit; }
 .signup-code-head svg { flex: none; margin-top: 2px; }
 .signup-code-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin: 0; font-size: 14px; }
 .signup-code-links .link-btn { display: inline-flex; align-items: center; gap: 4px; }
+.signup-kind { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.signup-kind button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 10px; font: inherit; font-size: 16px; font-weight: 800;
+  color: var(--ink); background: #fffdf5; border: var(--lw) solid var(--ink); border-radius: 10px; box-shadow: 3px 3px 0 var(--ink); cursor: pointer; transition: transform .12s, box-shadow .12s; }
+.signup-kind button:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+.signup-kind button.on { background: var(--ink); color: var(--cream); }
+.signup-kind button:disabled:not(.on) { opacity: .55; cursor: not-allowed; }
