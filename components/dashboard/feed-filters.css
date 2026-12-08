@@ -7,3 +7,13 @@
 .dash .filters[aria-label="Filter notices"] > .sel.f-club { flex-basis: 220px; }
 .dash .filters[aria-label="Filter notices"] .sel > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .dash .filters[aria-label="Filter notices"] .sel select { width: 100%; min-width: 0; text-overflow: ellipsis; }
+
+/* Phones: wrap instead of scrolling sideways. The urgency buttons take a full line, then the boxes sit two per line. */
+@media (max-width: 600px) {
+  .dash .filters[aria-label="Filter notices"] { flex-wrap: wrap; overflow-x: visible; }
+  .dash .filters[aria-label="Filter notices"] > .seg { flex: 1 1 100%; display: flex; }
+  .dash .filters[aria-label="Filter notices"] > .seg button { flex: 1; text-align: center; justify-content: center; }
+  .dash .filters[aria-label="Filter notices"] > .sel,
+  .dash .filters[aria-label="Filter notices"] > .sel.f-year,
+  .dash .filters[aria-label="Filter notices"] > .sel.f-club { flex: 1 1 calc(50% - 4px); min-width: 0; }
+}

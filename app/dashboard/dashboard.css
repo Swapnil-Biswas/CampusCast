@@ -798,3 +798,19 @@ button.chip:hover:not(:disabled), label.chip:hover, a.chip:hover, .checks label:
   .dash-main { padding: 16px 14px 96px; }
   .tabbar a { min-height: 56px; justify-content: center; }
 }
+
+/* ============ phones: top bar and filter rows ============ */
+@media (max-width: 480px) {
+  /* The website link is also the logo at the top of the menu; dropping it here gives the search box room. */
+  .dash-top .dash-web { display: none; }
+  .dash-top { gap: 6px; }
+  .dash-search { padding: 0 10px; }
+}
+@media (max-width: 600px) {
+  /* Filters wrap onto new lines instead of running past the screen edge. Two boxes per line, a search box gets a full line. */
+  .dash .filters { flex-wrap: wrap; }
+  .dash .filters > .sel { flex: 1 1 calc(50% - 4px); min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+  .dash .filters > .sel:has(input) { flex-basis: 100%; }
+  .dash .filters > .sel select, .dash .filters > .sel input { width: 100%; min-width: 0; text-overflow: ellipsis; }
+  /* The home feed's notice filters have their own rules in components/dashboard/feed-filters.css. */
+}
