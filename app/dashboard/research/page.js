@@ -27,7 +27,7 @@ export default async function Research({ searchParams }) {
   return (
     <>
       <div className="page-head">
-        <div><h1>Research</h1><p>Research projects and openings from faculty. Read the details, then apply the way the mentor asks.</p></div>
+        <div><h1>Research</h1><p>Research projects from faculty, and research programmes at IITs, IISc and company labs that an admin has checked. Read the details, then apply the way the page asks.</p></div>
         {canPost === true && <Link className="btn" href="/dashboard/research/manage">My research posts</Link>}
       </div>
       {canPost === true && <OpportunityReader />}
