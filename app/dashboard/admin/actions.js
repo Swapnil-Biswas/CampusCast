@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { requireAdmin, requireSuper } from "../../../lib/dash/ctx";
+import { CLUB_CATEGORIES } from "../../../lib/clubs/meta";
 
 const fail = (e) => ({ error: e?.message || "Something went wrong." });
 
@@ -52,9 +53,16 @@ export async function saveClub(_prev, fd) {
   const name = String(fd.get("name") || "").trim();
   if (name.length < 2) return { error: "Give the club a name." };
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  const { error } = await supabase.from("clubs").insert({ name, slug, description: String(fd.get("description") || "").trim() || null, color: String(fd.get("color") || "#e8603c") });
+  const row = { name, slug, description: String(fd.get("description") || "").trim().slice(0, 200) || null, color: String(fd.get("color") || "#e8603c") };
+  const category = String(fd.get("category") || "other");
+  if (category !== "other") {
+    if (!CLUB_CATEGORIES.some((c) => c.id === category)) return { error: "Pick a category from the list." };
+    row.category = category;
+  }
+  const { error } = await supabase.from("clubs").insert(row);
   if (error) return fail(error.code === "23505" ? { message: "A club with that name already exists." } : error);
   revalidatePath("/dashboard/admin/clubs");
+  revalidatePath("/dashboard/clubs");
   return { ok: true };
 }
 

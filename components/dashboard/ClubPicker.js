@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown, Plus, Search } from "lucide-react";
 import { setClubFollows } from "../../app/dashboard/official-actions";
@@ -49,6 +50,7 @@ export default function ClubPicker({ clubs, followed, userId }) {
         {mine.map((c) => <span key={c.id} className="club-tag"><Dot color={c.color} /> {c.name}</span>)}
         {!mine.length && <span className="audience">None yet</span>}
         <button type="button" className="btn-s" onClick={open}><Plus size={16} /> {mine.length ? "Edit" : "Choose clubs"}</button>
+        <Link className="link-btn" href="/dashboard/clubs">See every club&apos;s page</Link>
       </div>
       {others.length > 0 && (
         <details className="clubs-others">
