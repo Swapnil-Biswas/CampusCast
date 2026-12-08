@@ -118,9 +118,18 @@
 .lp-form .lp-btn { border-radius: 999px; min-height: 48px; white-space: nowrap; }
 .lp-join small { font-size: 14px; color: #6b6558; }
 .lp-foot { color: var(--cream); }
-.lp-skyline { display: block; width: 100%; height: clamp(96px, 13vw, 170px); margin-bottom: -1px; }
+.lp-skyline { display: block; width: 100%; height: auto; aspect-ratio: 6 / 1; min-height: 130px; margin-bottom: -1px; }
+.lp-sky-far { fill: #5f8f78; color: #5f8f78; opacity: 0.34; }
+.lp-sky-cloud { fill: #fffdf8; opacity: 0.85; }
+.lp-sky-bird { fill: none; stroke: var(--board-deep); stroke-width: 1.4; stroke-linecap: round; opacity: 0.55; }
 .lp-sky-fill { fill: var(--board-deep); }
-.lp-sky-line { fill: none; stroke: rgba(246, 239, 224, 0.45); stroke-width: 1.4; }
+.lp-sky-line { fill: none; stroke: rgba(246, 239, 224, 0.45); stroke-width: 1; }
+/* Everything on the skyline is a shade of the footer's green. */
+.lp-sky-fill .lp-sky-lit, .lp-sky-line .lp-sky-lit { fill: #9fc3ae; }
+.lp-sky-fill .lp-g-main { fill: #23483b; }
+.lp-sky-fill .lp-g-mid { fill: #2d5848; }
+.lp-sky-fill .lp-g-soft { fill: #3a6a57; }
+.lp-sky-fill .lp-g-leaf { fill: #1d3d32; }
 .lp-foot-body { background: var(--board-deep); padding: 36px 0 30px; }
 .lp-foot-in { display: grid; grid-template-columns: 1fr minmax(0, 1.5fr) 1fr; }
 .lp-foot-in > * { padding: 4px 36px; }
