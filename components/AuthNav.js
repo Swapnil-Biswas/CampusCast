@@ -25,14 +25,15 @@ export default async function AuthNav() {
     <div className="nav-auth">
       {verified ? (
         <Link href="/dashboard" className="nav-user" title={user.email}>
-          <BadgeCheck size={16} aria-label="Verified" /> {name} · Dashboard
+          <BadgeCheck size={16} aria-label="Verified" /> <span className="nav-name">{name} · </span>Dashboard
         </Link>
       ) : (
         <Link href="/verify" className="nav-signin">
           {profile?.status === "pending" ? "ID under review" : "Verify your ID"}
         </Link>
       )}
-      <form action={signOut}>
+      {/* On phones the bar has room only for the logo and one button: Sign out is then in the dashboard's menu. */}
+      <form action={signOut} className="nav-signout">
         <button type="submit" className="pill-sm">Sign out</button>
       </form>
     </div>

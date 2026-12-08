@@ -76,3 +76,11 @@ a, a:hover { text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   .btn, .lp-btn, .pill-sm, .nav-cta, .auth-alt a, .forgot-link, .link-btn { transition: none; }
 }
+
+/* Phones, signed in: the logo and one "Dashboard" button. The name and Sign out would push the bar past the screen
+   edge (Sign out is at the bottom of the dashboard's menu). Loaded after globals.css, so these win. */
+@media (max-width: 720px) {
+  .nav-auth .nav-user { display: inline-flex; gap: 6px; padding: 0 14px; border-color: rgba(27, 26, 23, 0.14); background: rgba(255, 255, 255, 0.55); }
+  .nav-auth .nav-name { display: none; }
+  .nav-auth .nav-signout { display: none; }
+}
