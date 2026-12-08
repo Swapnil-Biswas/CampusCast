@@ -99,9 +99,9 @@ a { color: inherit; }
 .id-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .id-drop {
   position: relative; display: grid; place-items: center; aspect-ratio: 1.586; overflow: hidden; cursor: pointer;
-  background: #fffdf5; border: var(--lw) dashed var(--ink); border-radius: 10px; text-align: center;
+  background: #fffdf5; border: var(--lw) solid var(--ink); border-radius: 10px; text-align: center; box-shadow: 3px 3px 0 var(--ink); transition: transform .12s, box-shadow .12s;
 }
-.id-drop:hover, .id-drop:focus-within { border-style: solid; box-shadow: 3px 3px 0 var(--ink); }
+.id-drop:hover, .id-drop:focus-within { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
 .id-drop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .id-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .id-drop-label { position: absolute; top: 6px; left: 6px; z-index: 1; font-family: var(--font-m); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; background: var(--y); border: 2px solid var(--ink); padding: 1px 6px; }
