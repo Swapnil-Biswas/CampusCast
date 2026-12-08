@@ -8,6 +8,8 @@ export default function Join() {
       <section className="lp-sec lp-join" id="join">
         <div className="lp-wrap">
          <div className="lp-closing" data-rv>
+          {/* The cloud: a soft body with round puffs, floating over the footer skyline. */}
+          <div className="lp-puffs" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i key={i} />)}</div>
           <p className="eyebrow">Early access</p>
           <Words className="lp-h2" parts={["Issue no. 1 starts when your campus", { em: "joins." }]} />
           <p className="lp-lede">Join the pilot with your college email. Bring your department, your club and your group chats, and let the notices come to you.</p>
