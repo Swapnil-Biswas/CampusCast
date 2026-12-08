@@ -58,7 +58,7 @@ export async function savePrefs(v) {
     quiet_start: qs != null && qe != null ? qs : null, quiet_end: qs != null && qe != null ? qe : null,
   }, { onConflict: "user_id" });
   if (error) return fail(error);
-  revalidatePath("/dashboard/notifications");
+  revalidatePath("/dashboard/notifications/settings");
   return { ok: true };
 }
 
@@ -69,7 +69,7 @@ export async function savePushSubscription(sub) {
   const { error } = await supabase.from("push_subscriptions").upsert(
     { user_id: user.id, endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth }, { onConflict: "endpoint" });
   if (error) return fail(error);
-  revalidatePath("/dashboard/notifications");
+  revalidatePath("/dashboard/notifications/settings");
   return { ok: true };
 }
 
@@ -77,7 +77,7 @@ export async function removePushSubscription(endpoint) {
   const { supabase, user } = await requireVerified();
   const { error } = await supabase.from("push_subscriptions").delete().eq("user_id", user.id).eq("endpoint", endpoint);
   if (error) return fail(error);
-  revalidatePath("/dashboard/notifications");
+  revalidatePath("/dashboard/notifications/settings");
   return { ok: true };
 }
 
