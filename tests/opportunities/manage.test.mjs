@@ -72,9 +72,9 @@ test("a complete post is published with a timestamp, and taken back to draft wit
   assert.equal(db.writes[1].obj.published_at, null);
 });
 
-test("a published post cannot be deleted until it is taken back to a draft", async () => {
+test("a post can be deleted, published or not", async () => {
   const r = await removePost(fakeDb({ id: ID, status: "published" }), KINDS.research, ID);
-  assert.match(r.error, /back to a draft/);
+  assert.equal(r.ok, true);
   const ok = await removePost(fakeDb({ id: ID, status: "draft" }), KINDS.research, ID);
   assert.equal(ok.ok, true);
 });
