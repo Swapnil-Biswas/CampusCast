@@ -1,13 +1,17 @@
 import Link from "next/link";
-import { CalendarClock, Clock, ExternalLink, MapPin, UserRound, Wallet, Building2, FlaskConical } from "lucide-react";
+import { CalendarClock, Clock, ExternalLink, MapPin, UserRound, Wallet, Building2, FlaskConical, GraduationCap } from "lucide-react";
 import Countdown from "./Countdown";
 import { daysLeft, fmtDay, isOpen } from "../../lib/opportunities/core";
 import { modeLabel, stipendLabel } from "../../lib/internships/rules";
+import { branchesFor } from "../../lib/internships/finder";
 
 // Shared by the research and internship pages: the list card, and the full details page.
 const deadlineMs = (d) => Date.parse(`${d}T23:59:59+05:30`);
 const isImage = (p) => String(p.source_mime || "").startsWith("image/");
 const isPdf = (p) => p.source_mime === "application/pdf";
+// An internship the finder found and an admin published (dashboard-34).
+const FOUND_ON = { unstop: "Found on Unstop", greenhouse: "From the company's job board", lever: "From the company's job board", ashby: "From the company's job board" };
+const foundPill = (p) => FOUND_ON[p.source] && <span className="pill soft" style={{ "--c": "#7fb48a" }}>{FOUND_ON[p.source]} · checked by an admin</span>;
 
 function status(p, now) {
   if (!p.deadline) return { text: "No fixed deadline", color: "#d9c8a8" };
@@ -28,6 +32,8 @@ export function factsFor(kind, p, now = new Date()) {
     if (p.duration) list.push([Clock, "Duration", p.duration]);
     if (p.work_mode) list.push([MapPin, "Work mode", p.work_mode === "remote" ? "Remote" : [modeLabel(p.work_mode), p.location].filter(Boolean).join(" · ")]);
     list.push([Wallet, "Stipend", stipendLabel(p)]);
+    // Internships the finder found: which engineering branches the role suits (worked out from its title).
+    if (p.source) list.push([GraduationCap, "Suits", branchesFor(p.title, p.description).join(", ")]);
   }
   list.push([CalendarClock, "Apply by", p.deadline ? `${fmtDay(p.deadline)} · ${daysLeft(p.deadline, now) < 0 ? "passed" : "fixed deadline"}` : "No fixed deadline"]);
   return list;
@@ -48,6 +54,7 @@ export function OpportunityCard({ kind, p, now, href }) {
           {p.organiser && <span className="pill soft" style={{ "--c": "#f3b63f" }}>{p.organiser}</span>}
           <span className="pill soft" style={{ "--c": s.color }}>{s.text}</span>
           {p.read_by_ai && <span className="pill soft" style={{ "--c": "#c58ad1" }}>Read by AI · check details</span>}
+          {foundPill(p)}
         </div>
         <h3 className="notice-title"><Link href={href}>{p.title}</Link></h3>
         {p.deadline && open && <Countdown target={deadlineMs(p.deadline)} label="Applications close in" tone="open" />}
@@ -72,6 +79,7 @@ export function OpportunityDetail({ kind, p, now }) {
         <span className="pill soft" style={{ "--c": "#8ec5d6" }}>{kind === "research" ? "Research" : "Internship"}</span>
         <span className="pill soft" style={{ "--c": s.color }}>{s.text}</span>
         {p.status !== "published" && <span className="pill soft" style={{ "--c": "#f3b63f" }}>Draft: only you see this</span>}
+        {p.status === "published" && foundPill(p)}
       </div>
       <h2 className="opp-title">{p.title}</h2>
       {p.deadline && open && <Countdown target={deadlineMs(p.deadline)} label="Applications close in" tone="open" />}
