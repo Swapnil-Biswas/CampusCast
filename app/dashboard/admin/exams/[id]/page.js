@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { requireAdmin } from "../../../../../lib/dash/ctx";
 import { manageableDepartments } from "../../../../../lib/exams/access";
 import { isUuid } from "../../../../../lib/exams/validate";
+import ExamDeleteButton from "../../../../../components/dashboard/ExamDeleteButton";
 import ExamDecision from "../../../../../components/dashboard/ExamDecision";
 import ExamReview from "../../../../../components/dashboard/ExamReview";
 
@@ -40,11 +41,14 @@ export default async function ReviewNotice({ params }) {
   const decider = canDecide === true;
   const ownSubmission = notice.submitted_by === user.id && !isSuper;
   const manage = new Set(departments.map((d) => d.name));
+  // Delete: anyone who runs exams for all its departments (the database checks the same).
+  const canDelete = isSuper || decider || notice.audience_depts.every((d) => manage.has(d));
   const canEdit = ["draft", "changes_requested"].includes(notice.status) && notice.audience_depts.every((d) => manage.has(d));
 
   return (
     <>
       <Link href={decider ? "/dashboard/admin/exams/approvals" : "/dashboard/admin/exams"} className="back-link"><ArrowLeft size={16} /> {decider ? "Exam approvals" : "All exam notices"}</Link>
+      {canDelete && <div style={{ display: "flex", justifyContent: "flex-end", margin: "0 0 12px" }}><ExamDeleteButton noticeId={notice.id} title={notice.title} status={notice.status} goTo="/dashboard/admin/exams" /></div>}
       {decider && <ExamDecision noticeId={notice.id} status={notice.status} category={notice.category} audience={notice.audience_depts} ownSubmission={ownSubmission} />}
       <ExamReview
         notice={notice}

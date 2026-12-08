@@ -2,9 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LoaderCircle, RotateCw, Trash2 } from "lucide-react";
+import { LoaderCircle, RotateCw } from "lucide-react";
 import { browserClient } from "../../lib/supabase/client";
-import { removeUpload, retryExtraction } from "../../app/dashboard/admin/exams/actions";
+import { retryExtraction } from "../../app/dashboard/admin/exams/actions";
+import ExamDeleteButton from "./ExamDeleteButton";
 
 const NOTICE_STATUS = {
   draft: ["Draft", "#d9c8a8"], pending_approval: ["Waiting for approval", "#f3b63f"], changes_requested: ["Changes requested", "#e8603c"],
@@ -53,15 +54,6 @@ export default function ExamUploads({ rows: initial }) {
     router.refresh();
   };
 
-  const remove = async (r) => {
-    if (!confirm(`Remove "${r.filename}" and its draft? This cannot be undone.`)) return;
-    setBusy(r.docId);
-    const res = await removeUpload(r.noticeId);
-    if (res.error) setNote((n) => ({ ...n, [r.docId]: res.error }));
-    setBusy(null);
-    router.refresh();
-  };
-
   if (!rows.length) return <div className="empty"><h2>No uploads yet</h2><p>Upload an official PDF above and it will appear here.</p></div>;
 
   return (
@@ -89,7 +81,7 @@ export default function ExamUploads({ rows: initial }) {
                 <td className="row-actions">
                   {(!x || !READING.has(x.status)) && <Link className="btn-s" href={`/dashboard/admin/exams/${r.noticeId}`}>{["draft", "changes_requested"].includes(r.noticeStatus) ? "Review" : "View"}</Link>}
                   {x?.status === "failed" && x.retryable && <button type="button" className="btn-s" disabled={busy === r.docId} onClick={() => retry(r)}><RotateCw size={14} /> Retry</button>}
-                  {r.noticeStatus === "draft" && <button type="button" className="icon-btn" disabled={busy === r.docId} onClick={() => remove(r)} aria-label={`Remove ${r.filename}`}><Trash2 size={16} /></button>}
+                  {(!x || !READING.has(x.status)) && <ExamDeleteButton compact noticeId={r.noticeId} title={r.filename} status={r.noticeStatus} onError={(e) => setNote((n) => ({ ...n, [r.docId]: e }))} />}
                 </td>
               </tr>
             );
