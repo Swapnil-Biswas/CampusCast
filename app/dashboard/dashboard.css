@@ -829,3 +829,43 @@ button.chip:hover:not(:disabled), label.chip:hover, a.chip:hover, .checks label:
   /* Filter bars wrap on phones (see "phones: top bar and filter rows"), so they no longer need to reach the screen edge. */
   .dash .filters:not([aria-label="Filter notices"]) { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; overflow-x: visible; }
 }
+
+/* ============ Notifications page (the bell opens it) ============ */
+.bell .icon-btn { position: relative; color: inherit; text-decoration: none; }
+.inbox-head { align-items: center; }
+.inbox { max-width: 720px; }
+.inbox-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.inbox-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.inbox-tabs .chip small { margin-left: 6px; font-size: 11px; font-weight: 700; opacity: .7; }
+.inbox-group h2 { margin: 18px 0 6px; font-family: var(--font-d); font-size: 15px; letter-spacing: .02em; opacity: .75; }
+.inbox-group ul { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; overflow: hidden; }
+.inbox-group li + li { border-top: 1px solid var(--line); }
+.inbox-item { display: grid; grid-template-columns: 44px minmax(0, 1fr) 10px; align-items: start; gap: 12px; padding: 12px 14px; color: inherit; text-decoration: none; }
+.inbox-item:hover { background: var(--soft); }
+.inbox-item.unread { background: #fff7ed; }
+.inbox-icon { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--ink); color: var(--ink); }
+.inbox-text { display: grid; gap: 3px; min-width: 0; }
+.inbox-text b { font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+.inbox-item:not(.unread) .inbox-text b { font-weight: 600; }
+.inbox-text small { font-size: 13.5px; line-height: 1.4; opacity: .78; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.inbox-text em { font-style: normal; font-size: 12px; opacity: .65; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.inbox-urg { font-style: normal; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; opacity: 1; }
+.inbox-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--clay); margin-top: 6px; }
+.inbox-empty { display: grid; justify-items: center; text-align: center; gap: 6px; margin-top: 14px; }
+.inbox-more { display: flex; justify-content: center; margin: 18px 0 6px; }
+@media (max-width: 600px) {
+  .inbox-head .btn-s { width: 100%; justify-content: center; }
+  .inbox-bar .btn-s { width: 100%; justify-content: center; }
+  .inbox-item { grid-template-columns: 40px minmax(0, 1fr) 10px; gap: 10px; padding: 12px; }
+  .inbox-icon { width: 40px; height: 40px; }
+}
+/* Conversation rows on the Notifications page */
+.inbox-chat { grid-template-columns: 44px minmax(0, 1fr) auto; }
+.chat-avatar { background: var(--sky, #8ec5d6); font-family: var(--font-d); font-weight: 800; font-size: 18px; }
+.chat-counts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.chat-count { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; padding: 2px 10px 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .75); }
+.chat-count.in svg { color: #2b7a9b; }
+.chat-count.out { opacity: .75; }
+.chat-count.new { font-weight: 700; border-color: var(--clay); }
+.chat-badge { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--clay); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; margin-top: 4px; }
+@media (max-width: 600px) { .inbox-chat { grid-template-columns: 40px minmax(0, 1fr) auto; } }
