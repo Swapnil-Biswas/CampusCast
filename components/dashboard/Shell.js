@@ -12,7 +12,7 @@ import { signOut } from "../../app/auth/actions";
 import { suggestPeople } from "../../app/dashboard/people-search-actions";
 import PersonAvatar from "./PersonAvatar";
 
-export default function Shell({ user, unread, children }) {
+export default function Shell({ user, unread, unreadMessages = 0, children }) {
   const path = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -49,7 +49,8 @@ export default function Shell({ user, unread, children }) {
   const groups = NAV.map((g) => ({ ...g, items: g.items.filter((i) => (!i.super || user.role === "super_admin") && (!i.approver || user.role === "super_admin" || user.approver) && (!i.admin || isAdmin || (i.href.endsWith("/compose") && user.leadsClub))) }))
     .filter((g) => g.items.length);
   const active = (i) => (i.exact ? path === i.href : path === i.href || path.startsWith(i.href + "/"));
-  const tabs = ["/dashboard", "/dashboard/calendar", "/dashboard/connect", "/dashboard/notes", "/dashboard/saved"];
+  // The phone's bottom bar. Notes & papers is still in the menu (☰).
+  const tabs = ["/dashboard", "/dashboard/calendar", "/dashboard/connect", "/dashboard/messages", "/dashboard/saved"];
 
   const side = useSidebar();
   const search = (e) => { e.preventDefault(); setSuggest(false); router.push(`/dashboard?q=${encodeURIComponent(q.trim())}`); };
@@ -124,7 +125,13 @@ export default function Shell({ user, unread, children }) {
         {tabs.map((href) => {
           const item = NAV.flatMap((g) => g.items).find((i) => i.href === href);
           const Icon = NAV_ICONS[item.icon];
-          return <Link key={href} href={href} className={active(item) ? "on" : ""}><Icon size={20} /><span>{item.label.split(" ")[0]}</span></Link>;
+          const badge = href === "/dashboard/messages" && unreadMessages > 0 && !active(item) ? unreadMessages : 0;
+          return (
+            <Link key={href} href={href} className={active(item) ? "on" : ""} aria-label={badge ? `${item.label}, ${badge} unread` : undefined}>
+              <span className="tab-icon"><Icon size={20} />{badge > 0 && <i className="tab-badge">{badge > 9 ? "9+" : badge}</i>}</span>
+              <span>{item.label.split(" ")[0]}</span>
+            </Link>
+          );
         })}
       </nav>
     </div>
