@@ -814,3 +814,18 @@ button.chip:hover:not(:disabled), label.chip:hover, a.chip:hover, .checks label:
   .dash .filters > .sel select, .dash .filters > .sel input { width: 100%; min-width: 0; text-overflow: ellipsis; }
   /* The home feed's notice filters have their own rules in components/dashboard/feed-filters.css. */
 }
+
+/* ===== Notes & previous papers on phones =====
+   The filter card used to grow to its widest item (a dropdown with long course names, or a row of chips that never
+   wraps), which made the whole page wider than the phone and the browser zoomed out. Everything now fits the card. */
+.pp-filters { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.pp-row, .pp-row > * { min-width: 0; }
+.pp-select { text-overflow: ellipsis; }
+@media (max-width: 720px) {
+  .pp-row > .pp-chips { flex: 1 1 100%; flex-wrap: wrap; overflow-x: visible; margin: 0; padding: 0; }
+  .pp-select { flex-basis: 100%; width: 100%; }
+}
+@media (max-width: 600px) {
+  /* Filter bars wrap on phones (see "phones: top bar and filter rows"), so they no longer need to reach the screen edge. */
+  .dash .filters:not([aria-label="Filter notices"]) { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; overflow-x: visible; }
+}
