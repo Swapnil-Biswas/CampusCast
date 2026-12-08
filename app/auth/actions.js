@@ -6,7 +6,7 @@ import { isCollegeEmail, COLLEGE_EMAIL_ERROR } from "../../lib/college";
 import { homeFor } from "../../lib/profile";
 import { emailFailure, isEmailSendError, signInFailure } from "../../lib/authMessages";
 import { NOT_CONFIGURED_MESSAGE } from "../../lib/supabase/config";
-import { ID_TYPES, checkIdPhoto, cleanCode, isCode, readSignup } from "../../lib/auth/signup";
+import { ID_TYPES, checkIdPhoto, cleanCode, isCode, readFacultySignup, readSignup, signupKind } from "../../lib/auth/signup";
 
 const NOT_CONFIGURED = NOT_CONFIGURED_MESSAGE;
 
@@ -20,9 +20,14 @@ function readCredentials(formData) {
 // Step 1 (sendSignupCode): check every field, create the account and email a 6-digit code.
 // Step 2 (finishSignup), on the same page: check the code, then save the details, mobile number and ID card photo
 // and send the student for admin verification. The ID photo is sent only in step 2, so it uploads once.
+// Faculty use the same two steps with fewer fields (no year or section), plus their staff ID card; the form sends kind=faculty.
+const readFor = (formData) => {
+  const get = (k) => formData.get(k);
+  return signupKind(formData.get("kind")) === "faculty" ? readFacultySignup(get) : readSignup(get);
+};
 
 export async function sendSignupCode(formData) {
-  const { values, password, errors } = readSignup((k) => formData.get(k));
+  const { values, password, errors } = readFor(formData);
   if (errors.length) return { error: errors[0] };
 
   const supabase = await createClient();
@@ -67,7 +72,8 @@ export async function resendSignupCode(email) {
 }
 
 export async function finishSignup(formData) {
-  const { values, password, errors } = readSignup((k) => formData.get(k));
+  const faculty = signupKind(formData.get("kind")) === "faculty";
+  const { values, password, errors } = readFor(formData);
   if (errors.length) return { error: errors[0] };
   const photo = formData.get("id_front");
   const photoError = checkIdPhoto(photo);
@@ -93,6 +99,14 @@ export async function finishSignup(formData) {
   const path = `${user.id}/front-${Date.now()}.${ID_TYPES[photo.type]}`;
   const { error: upError } = await supabase.storage.from("id-cards").upload(path, photo, { contentType: photo.type });
   if (upError) return { error: `Your email is confirmed, but the ID card photo didn't upload (${upError.message}). Please try again.` };
+
+  if (faculty) {
+    const { error: phoneError } = await supabase.rpc("set_my_phone", { p_phone: values.phone });
+    if (phoneError) return { error: phoneError.message };
+    const { error } = await supabase.rpc("submit_faculty_verification", { p_full_name: values.fullName, p_branch: values.branch, p_id_card_front: path });
+    if (error) return { error: error.code === "PGRST202" ? "Faculty sign-up isn't switched on yet. Please try again later." : error.message };
+    redirect("/verify");
+  }
 
   const { error: phoneError } = await supabase.rpc("set_my_phone", { p_phone: values.phone });
   if (phoneError && phoneError.code !== "PGRST202") return { error: phoneError.message };

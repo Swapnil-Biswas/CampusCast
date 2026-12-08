@@ -34,7 +34,8 @@
     "test:research-db":"node supabase/tests/runtest.mjs supabase/tests/stage16.mjs dashboard-16-research-internships.sql dashboard-17-opportunity-reading.sql",
     "test:research-finder-db": "node supabase/tests/runtest.mjs supabase/tests/stage35.mjs dashboard-5-alerts.sql dashboard-16-research-internships.sql dashboard-17-opportunity-reading.sql dashboard-34-internship-finder.sql dashboard-35-research-finder.sql dashboard-35-research-finder.sql",
     "test:exam-delete-db": "node supabase/tests/runtest.mjs supabase/tests/stage36.mjs dashboard-6-exams.sql dashboard-36-exam-delete.sql dashboard-36-exam-delete.sql",
-    "test:signup-phone-db": "node supabase/tests/runtest.mjs supabase/tests/stage37.mjs dashboard-37-signup-phone.sql dashboard-37-signup-phone.sql"
+    "test:signup-phone-db": "node supabase/tests/runtest.mjs supabase/tests/stage37.mjs dashboard-37-signup-phone.sql dashboard-37-signup-phone.sql",
+    "test:faculty-signup-db": "node supabase/tests/runtest.mjs supabase/tests/stage38.mjs dashboard-5-alerts.sql dashboard-9-connect-people.sql dashboard-37-signup-phone.sql dashboard-38-faculty-signup.sql dashboard-38-faculty-signup.sql"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

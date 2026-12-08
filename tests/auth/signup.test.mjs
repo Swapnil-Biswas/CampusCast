@@ -50,3 +50,15 @@ test("the ID card photo and the code", () => {
   assert.equal(isCode("12345"), false);
   assert.equal(isCode("abcdef"), false);
 });
+
+test("faculty give name, college email, department, mobile and a password", async () => {
+  const { readFacultySignup, signupKind } = await import("../../lib/auth/signup.js");
+  const ok = readFacultySignup(form({ email: "Anita.Rao@bmsit.in", full_name: "Dr.  Anita Rao", branch: "Mechanical Engineering", phone: "9876543210", password: "longenough" }));
+  assert.deepEqual(ok.errors, []);
+  assert.deepEqual([ok.values.email, ok.values.fullName, ok.values.phone], ["anita.rao@bmsit.in", "Dr. Anita Rao", "+919876543210"]);
+  const student = readFacultySignup(form({ email: "25ug1bycs001@bmsit.in", full_name: "X Y", branch: "Mechanical Engineering", phone: "9876543210", password: "longenough" }));
+  assert.match(student.errors[0], /student email/, "a student cannot skip the ID card by choosing Faculty");
+  assert.deepEqual(readFacultySignup(form({})).errors.length, 5);
+  assert.equal(signupKind("faculty"), "faculty");
+  assert.equal(signupKind("anything else"), "student");
+});

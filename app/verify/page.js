@@ -19,6 +19,9 @@ export default async function VerifyPage() {
   const [{ profile, setupMissing, unreachable }, collegeEmail] = await Promise.all([getProfile(supabase, user.id), isCollegeEmail(supabase, user.email)]);
   const status = profile?.status ?? "unverified";
   const detected = parseStudentEmail(user.email);
+  // Faculty sign up without a year (dashboard-38); students always have one.
+  const isFaculty = Boolean(profile && !profile.year);
+  const facts = profile ? [profile.full_name, profile.usn, profile.branch, profile.year ? `Year ${profile.year}` : isFaculty ? "Faculty" : null].filter(Boolean).join(" · ") : "";
 
   let body;
   if (unreachable) {
@@ -50,7 +53,7 @@ export default async function VerifyPage() {
     body = (
       <>
         <h1 className="display">You&apos;re <em>verified</em>.</h1>
-        <p className="verify-badge"><BadgeCheck /> {profile.full_name} · {profile.usn ? `${profile.usn} · ` : ""} {profile.branch} · Year {profile.year}</p>
+        <p className="verify-badge"><BadgeCheck /> {facts}</p>
         <Link href="/dashboard" className="btn btn-primary">Open your dashboard</Link>
       </>
     );
@@ -58,9 +61,9 @@ export default async function VerifyPage() {
     body = (
       <>
         <h1 className="display">Under <em>review</em>.</h1>
-        <p className="verify-badge"><Clock /> {profile.full_name} · {profile.usn ? `${profile.usn} · ` : ""} {profile.branch} · Year {profile.year}</p>
+        <p className="verify-badge"><Clock /> {facts}</p>
         <p className="auth-sub">
-          Thanks! An admin is checking your student ID card. This usually takes a day.
+          {isFaculty ? "Thanks! An admin is checking your staff ID card." : "Thanks! An admin is checking your student ID card."} This usually takes a day.
           You can still look around in the meantime.
         </p>
         <Link href="/" className="btn btn-ghost">Back to home</Link>

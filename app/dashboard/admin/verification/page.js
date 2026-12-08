@@ -7,7 +7,7 @@ export default async function Verification() {
   const { supabase } = await requireAdmin();
   const { data, error } = await supabase
     .from("profiles")
-    .select("id,email,full_name,usn,branch,year,batch,id_card_front,id_card_back,status,review_note,submitted_at")
+    .select("id,email,full_name,usn,branch,year,batch,id_card_front,id_card_back,status,review_note,submitted_at,person_type")
     .eq("status", "pending").order("submitted_at", { ascending: true }).limit(100);
   // Mobile numbers from the one-step sign-up (dashboard-37). Only admins can read them; before that file is run there are none.
   const ids = (data || []).map((p) => p.id);
