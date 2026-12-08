@@ -2,7 +2,8 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { resendConfirmation, signIn, signUp } from "../../app/auth/actions";
+import { resendConfirmation, signIn } from "../../app/auth/actions";
+import SignUpForm from "./SignUpForm";
 
 // "Send a new confirmation link" for one address.
 function Resend({ email }) {
@@ -18,8 +19,13 @@ function Resend({ email }) {
 }
 
 export default function AuthForm({ mode, defaultEmail = "", notice = null }) {
-  const isSignUp = mode === "signup";
-  const [state, action, pending] = useActionState(isSignUp ? signUp : signIn, null);
+  if (mode === "signup") return <SignUpForm defaultEmail={defaultEmail} />;
+  return <SignInForm defaultEmail={defaultEmail} notice={notice} />;
+}
+
+function SignInForm({ defaultEmail, notice }) {
+  const isSignUp = false;
+  const [state, action, pending] = useActionState(signIn, null);
 
   if (state?.ok) {
     return (

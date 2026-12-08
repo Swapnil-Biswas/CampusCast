@@ -7,8 +7,8 @@ export default async function SignUpPage({ searchParams }) {
   return (
     <AuthPage
       mode="signup"
-      title={<>Join the <em>pilot</em>.</>}
-      sub={<>Create your CampusCast account with your college email. By signing up you agree to the <a href="/terms">Terms of Use</a> and the <a href="/privacy">Privacy Policy</a>.</>}
+      title={<>Join <em>CampusCast</em>.</>}
+      sub={<>One page, about a minute: your details, a photo of your student ID card, and the code we email you. By signing up you agree to the <a href="/terms">Terms of Use</a> and the <a href="/privacy">Privacy Policy</a>.</>}
       defaultEmail={typeof email === "string" ? email : ""}
     />
   );
