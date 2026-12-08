@@ -1,6 +1,6 @@
 import AuthPage from "../../components/auth/AuthPage";
 
-export const metadata = { title: "Create your account · CampusCast" };
+export const metadata = { title: "Create your account · CampusCast", description: "Join CampusCast with your BMSIT college email: notices, exams, events and more in one feed.", alternates: { canonical: "/signup" } };
 
 export default async function SignUpPage({ searchParams }) {
   const { email } = await searchParams;

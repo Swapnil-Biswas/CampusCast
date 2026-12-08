@@ -1,7 +1,7 @@
 import AuthPage from "../../components/auth/AuthPage";
 import { ForgotPasswordForm } from "../../components/auth/PasswordForms";
 
-export const metadata = { title: "Forgot password · CampusCast" };
+export const metadata = { title: "Forgot password · CampusCast", robots: { index: false } };
 
 export default async function ForgotPasswordPage({ searchParams }) {
   const { error } = await searchParams;

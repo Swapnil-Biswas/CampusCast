@@ -1,7 +1,7 @@
 import AuthPage from "../../components/auth/AuthPage";
 import { signInNotice } from "../../lib/authMessages";
 
-export const metadata = { title: "Sign in · CampusCast" };
+export const metadata = { title: "Sign in · CampusCast", description: "Sign in to CampusCast with your college email to see your campus notices.", alternates: { canonical: "/signin" } };
 
 export default async function SignInPage({ searchParams }) {
   const notice = signInNotice(await searchParams);

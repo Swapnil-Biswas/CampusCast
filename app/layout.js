@@ -1,4 +1,6 @@
 import { Bricolage_Grotesque, Instrument_Sans, Instrument_Serif, DM_Mono } from "next/font/google";
+import Analytics from "../components/seo/Analytics";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "../lib/site";
 import "./globals.css";
 import "./sections.css";
 import "./buttons.css";
@@ -12,15 +14,20 @@ const mono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--
 export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#f6efe0" };
 
 export const metadata = {
-  title: "CampusCast: one feed, filtered for you",
-  description:
-    "CampusCast is a smart campus announcement platform. Filter by department, year, club and urgency, and find hackathon teams, notes, mentors and more.",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: ["CampusCast", "Campus Cast", "BMSIT", "BMS Institute of Technology", "campus announcements", "college notices", "student notice board"],
+  openGraph: { type: "website", siteName: SITE_NAME, locale: "en_IN" },
+  twitter: { card: "summary_large_image" },
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable} ${serif.variable}`} suppressHydrationWarning>
-      <body>{children}</body>
+      <body>{children}<Analytics /></body>
     </html>
   );
 }

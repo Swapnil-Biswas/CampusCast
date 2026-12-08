@@ -1,3 +1,4 @@
+import JsonLd from "../components/seo/JsonLd";
 import SiteNav from "../components/SiteNav";
 import Stage from "../components/landing/Stage";
 import { Problem, Meet } from "../components/landing/Story";
@@ -12,9 +13,12 @@ import Join from "../components/landing/Join";
 import Motion from "../components/landing/Motion";
 import Scroller from "../components/landing/Scroller";
 
+export const metadata = { alternates: { canonical: "/" } };
+
 export default function Page() {
   return (
     <>
+      <JsonLd />
       <SiteNav />
       <div id="smooth-wrapper">
        <div id="smooth-content">

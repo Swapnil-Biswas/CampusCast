@@ -1,7 +1,7 @@
 import Link from "next/link";
 import LegalPage from "../../components/legal/LegalPage";
 
-export const metadata = { title: "Terms of Use · CampusCast", description: "The rules for using CampusCast." };
+export const metadata = { title: "Terms of Use · CampusCast", description: "The rules for using CampusCast.", alternates: { canonical: "/terms" } };
 
 export default function Terms() {
   return (

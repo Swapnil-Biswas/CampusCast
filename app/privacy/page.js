@@ -1,11 +1,11 @@
 import Link from "next/link";
 import LegalPage from "../../components/legal/LegalPage";
 
-export const metadata = { title: "Privacy Policy · CampusCast", description: "What CampusCast keeps about you, who can see it, and your choices." };
+export const metadata = { title: "Privacy Policy · CampusCast", description: "What CampusCast keeps about you, who can see it, and your choices.", alternates: { canonical: "/privacy" } };
 
 export default function Privacy() {
   return (
-    <LegalPage title="Privacy Policy" updated="7 December 2026">
+    <LegalPage title="Privacy Policy" updated="8 December 2026">
       <p>
         This policy explains what information CampusCast keeps about you, why, who can see it, and what you can do about it.
         It goes together with our <Link href="/terms">Terms of Use</Link>.
@@ -58,6 +58,7 @@ export default function Privacy() {
         <li><b>Vercel</b> hosts the website.</li>
         <li><b>An email provider</b> sends sign-in and notification emails.</li>
         <li><b>AI services</b> (Google Gemini, Groq and OpenRouter) read some uploaded documents, see the next section.</li>
+        <li><b>Google Analytics</b> counts visits to our public pages (home, sign in, sign up, terms and this page), using cookies. It is not used inside the dashboard.</li>
         <li><b>Browser push services</b> deliver alerts if you turn them on.</li>
       </ul>
 

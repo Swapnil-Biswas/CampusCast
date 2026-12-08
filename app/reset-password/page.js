@@ -4,7 +4,7 @@ import { AuthShell } from "../../components/auth/AuthPage";
 import { ResetPasswordForm } from "../../components/auth/PasswordForms";
 import { getUser } from "../../lib/supabase/server";
 
-export const metadata = { title: "Choose a new password · CampusCast" };
+export const metadata = { title: "Choose a new password · CampusCast", robots: { index: false } };
 
 // Reached only from the link in a password-reset email (see app/auth/callback/route.js).
 export default async function ResetPasswordPage() {
