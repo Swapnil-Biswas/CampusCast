@@ -20,11 +20,25 @@ export default async function Notes({ searchParams }) {
   const one = (v) => (Array.isArray(v) ? v[0] : v) || "";
   const tab = TABS.some(([v]) => v === sp.tab) ? sp.tab : "papers";
   const { supabase, user, profile } = await requireVerified();
-  const { data: departments } = await supabase.from("departments").select("name").eq("active", true).order("sort");
-  const names = (departments || []).map((d) => d.name);
-
   // The student's own department is chosen until they pick another ("all" = every department).
   const asked = one(sp.dept);
+  const notesFor = (d) => {
+    let q = supabase.from("notes").select("*").order("created_at", { ascending: false }).limit(1000);
+    if (tab === "mine") return q.eq("uploader_id", user.id);
+    q = q.eq("status", "approved").eq("kind", tab === "papers" ? "paper" : "notes");
+    // papers marked "all departments" (no branch) show under every department
+    return d !== "all" ? q.or(`branch.is.null,branch.eq."${d}"`) : q;
+  };
+  // The department list and the notes are fetched together, using the department the student most likely means.
+  // Only if that guess turns out not to be a real department are the notes asked for again.
+  const guess = asked === "all" ? "all" : asked || profile.branch || "all";
+  const [{ data: departments }, first, { data: counts }, { data: myVotes }] = await Promise.all([
+    supabase.from("departments").select("name").eq("active", true).order("sort"),
+    notesFor(guess),
+    supabase.rpc("note_vote_counts"),
+    supabase.from("note_votes").select("note_id").eq("user_id", user.id),
+  ]);
+  const names = (departments || []).map((d) => d.name);
   const dept = asked === "all" || names.includes(asked) ? asked : names.includes(profile.branch) ? profile.branch : "all";
   const sem = SEMESTERS.includes(Number(one(sp.sem))) ? Number(one(sp.sem)) : 0;
   const exam = tab === "papers" && EXAM_LABEL[one(sp.exam)] ? one(sp.exam) : "";
@@ -33,16 +47,7 @@ export default async function Notes({ searchParams }) {
   const yr = [1, 2, 3, 4].includes(Number(one(sp.year))) ? Number(one(sp.year)) : 0;
   const YEARS = ["1st", "2nd", "3rd", "4th"];
 
-  let q = supabase.from("notes").select("*").order("created_at", { ascending: false }).limit(1000);
-  if (tab === "mine") q = q.eq("uploader_id", user.id);
-  else {
-    q = q.eq("status", "approved").eq("kind", tab === "papers" ? "paper" : "notes");
-    // papers marked "all departments" (no branch) show under every department
-    if (dept !== "all") q = q.or(`branch.is.null,branch.eq."${dept}"`);
-  }
-  const [{ data, error }, { data: counts }, { data: myVotes }] = await Promise.all([
-    q, supabase.rpc("note_vote_counts"), supabase.from("note_votes").select("note_id").eq("user_id", user.id),
-  ]);
+  const { data, error } = tab === "mine" || dept === guess ? first : await notesFor(dept);
   const votes = new Map((counts || []).map((c) => [c.note_id, c.votes]));
   const voted = new Set((myVotes || []).map((m) => m.note_id));
 

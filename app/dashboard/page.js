@@ -19,6 +19,21 @@ export const metadata = { title: "Home feed" };
 
 const HEADINGS = Object.fromEntries(HOME_CATEGORIES.map(([v, l]) => [v, l]));
 
+// Loads the Today strip on its own, so the rest of the page does not wait for it.
+async function TodayLoader({ supabase, profile }) {
+  const t = await loadToday(supabase, profile);
+  return <TodayStrip today={t.today} items={t.items} next={t.next} />;
+}
+
+// Placeholder boxes in the shape of the widget board while it loads.
+function BoardLoading() {
+  return (
+    <div aria-busy="true" aria-label="Loading your board" style={{ display: "grid", gap: 14, gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}>
+      {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="skel" style={{ height: 180 }} />)}
+    </div>
+  );
+}
+
 export default async function Home({ searchParams }) {
   const f = readFilters(await searchParams);
   const { supabase, user, profile, isAdmin, isSuper } = await requireVerified();
@@ -27,14 +42,14 @@ export default async function Home({ searchParams }) {
   const moduleMode = MODULE_KEYS.includes(cat);
 
   // Each choice loads only its own items. "All" and "Department" use the announcements feed.
-  const [feed, { data: clubs }, exams, mod, todayInfo] = await Promise.all([
+  // The Today strip and the widget board load inside <Suspense> below, so the page shows before they finish.
+  const [feed, { data: clubs }, exams, mod] = await Promise.all([
     examMode || moduleMode ? Promise.resolve({ list: [] }) : loadFeed(supabase, user, f),
     supabase.from("clubs").select("id,name").order("name"),
     examMode
       ? supabase.from("exam_notices").select("id, title, category, special_kind, academic_year, published_at").eq("status", "published").order("published_at", { ascending: false }).limit(60)
       : Promise.resolve({ data: [] }),
     moduleMode ? loadModuleItems(supabase, cat) : Promise.resolve({ items: [] }),
-    loadToday(supabase, profile),
   ]);
   const { list, count, total, error } = feed;
 
@@ -81,14 +96,16 @@ export default async function Home({ searchParams }) {
 
       {f.q && <PeopleMatches supabase={supabase} q={f.q} isAdmin={isAdmin} isSuper={isSuper} me={user.id} />}
 
-      {!boardMode && <TodayStrip today={todayInfo.today} items={todayInfo.items} next={todayInfo.next} />}
+      {!boardMode && <Suspense fallback={<div className="skel" style={{ height: 140, marginBottom: 16 }} aria-label="Loading today" />}><TodayLoader supabase={supabase} profile={profile} /></Suspense>}
 
       {error && <p className="form-msg err" role="alert">Could not load notices: {error.message}</p>}
       {examMode && exams.error && <p className="form-msg err" role="alert">Could not load examination notices: {exams.error.message}</p>}
       {moduleMode && mod.error && <p className="form-msg err" role="alert">Could not load {noun.toLowerCase()}: {mod.error.message}</p>}
 
       {boardMode ? (
-        <HomeWidgets supabase={supabase} user={user} notices={list} openId={f.open} todayInfo={todayInfo} />
+        <Suspense fallback={<BoardLoading />}>
+          <HomeWidgets supabase={supabase} user={user} profile={profile} notices={list} openId={f.open} />
+        </Suspense>
       ) : examMode ? (
         (exams.data || []).length === 0 ? (
           <div className="empty"><h2>No examination notices right now</h2><p>Timetables and exam notices for your department appear here once they are published.</p></div>
