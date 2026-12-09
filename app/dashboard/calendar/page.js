@@ -32,12 +32,12 @@ export default async function Calendar({ searchParams }) {
   const sp = await searchParams;
   const mineOnly = sp.view === "mine";
   const type = TYPES.some(([v]) => v === sp.type) ? sp.type : "";
-  const { supabase, user, isAdmin } = await requireVerified();
-  const [{ items, reminders }, { data: me }, { data: sem }, { data: routine }] = await Promise.all([
+  const { supabase, user, isAdmin, profile: me } = await requireVerified();   // the profile already has branch and section
+  const [{ items, reminders }, { data: sem }, { data: routine }] = await Promise.all([
     loadAgenda(supabase, user),
-    supabase.from("profiles").select("branch, section").eq("id", user.id).maybeSingle(),
     supabase.rpc("exam_semester"),
-    supabase.from("class_routine").select("*"),
+    // Only this department's classes, and only the columns the card shows.
+    supabase.from("class_routine").select("department, semester, section, day, start_time, end_time, subject_name, subject_code, room, teacher").eq("department", me?.branch || ""),
   ]);
   // Today in India: 1 = Monday ... 6 = Saturday (Sunday has no classes).
   const weekday = new Date(Date.now() + 5.5 * 36e5).getUTCDay();

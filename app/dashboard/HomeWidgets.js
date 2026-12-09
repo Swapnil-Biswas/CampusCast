@@ -7,6 +7,7 @@ import { KIND, loadAgenda } from "../../lib/dash/calendar";
 import { loadModuleItems } from "../../lib/dash/homeItems";
 import { fmtDate, timeAgo } from "../../lib/dash/meta";
 import { recentFound } from "../../lib/found/recent";
+import { loadToday } from "../../lib/dash/today";
 import { price } from "../../lib/shop/chat";
 
 const MODULES = ["workshops", "hackathons", "events", "research", "internships"];
@@ -24,8 +25,8 @@ function List({ rows, empty, href, more }) {
 }
 
 // Loads every widget's contents (row-level security applies to each query), so adding one shows it at once.
-export default async function HomeWidgets({ supabase, user, notices, openId, todayInfo }) {
-  const [saved, agenda, modules, dept, exams, listings, found, threads] = await Promise.all([
+export default async function HomeWidgets({ supabase, user, profile, notices, openId }) {
+  const [saved, agenda, modules, dept, exams, listings, found, threads, todayInfo] = await Promise.all([
     supabase.from("home_layouts").select("layout").eq("user_id", user.id).maybeSingle(),
     loadAgenda(supabase, user, { days: 30 }),
     Promise.all(MODULES.map((m) => loadModuleItems(supabase, m))),
@@ -34,6 +35,7 @@ export default async function HomeWidgets({ supabase, user, notices, openId, tod
     supabase.from("listings").select("id, title, price, images").eq("status", "active").gt("expires_at", new Date().toISOString()).neq("seller_id", user.id).order("created_at", { ascending: false }).limit(6),
     recentFound(supabase, 6),
     supabase.rpc("my_direct_threads"),
+    loadToday(supabase, profile),
   ]);
 
   const paths = (listings.data || []).map((l) => l.images?.[0]?.path).filter(Boolean);

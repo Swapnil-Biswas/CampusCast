@@ -19,12 +19,15 @@ export default async function FoundItem({ params }) {
   // A post that is not visible to this person (removed, blocked, or not theirs) is simply not found.
   const { data: item } = await supabase.from("found_items").select("*").eq("id", id).maybeSingle();
   if (!item || (item.status === "removed" && !isAdmin)) notFound();
-  const urls = await signedPhotos(supabase, [item.photo_path]);
   const mine = item.author_id === user.id;
-
-  const { data: names } = await supabase.rpc("author_names", { p_ids: [item.author_id] });
+  // The photo, the poster's name and their avatar are fetched together.
+  const [urls, { data: names }, avatars] = await Promise.all([
+    signedPhotos(supabase, [item.photo_path]),
+    supabase.rpc("author_names", { p_ids: [item.author_id] }),
+    photoUrls(supabase, [item.author_id]),
+  ]);
   const name = names?.[0]?.full_name || "A student";
-  const avatar = (await photoUrls(supabase, [item.author_id])).get(item.author_id);
+  const avatar = avatars.get(item.author_id);
   const image = urls.get(item.photo_path);
 
   return (
